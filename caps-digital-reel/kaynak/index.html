@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;background:#000;overflow:hidden;font-family:Inter,sans-serif;-webkit-font-smoothing:antialiased}
+#stage{position:absolute;left:0;top:0;width:1080px;height:1920px;overflow:hidden;background:#05070a}
+#world{position:absolute;inset:0;transform-origin:540px 960px}
+canvas.full{position:absolute;left:0;top:0;width:1080px;height:1920px;display:none}
+.scene{position:absolute;inset:0;display:none;overflow:hidden}
+#logo{position:absolute;left:240px;top:844px;width:600px;height:232px;z-index:50;pointer-events:none}
+#logo img{position:absolute;inset:0;width:100%;height:100%;display:none}
+#grain{position:absolute;inset:0;z-index:80;mix-blend-mode:overlay;opacity:.11}
+#vig{position:absolute;inset:0;z-index:79;pointer-events:none;background:radial-gradient(ellipse 120% 85% at 50% 50%,rgba(0,0,0,0) 55%,rgba(0,0,0,.28) 100%)}
+.mono{font-family:'JetBrains Mono',monospace}
+
+/* dock */
+#s-dock{background:linear-gradient(180deg,#030406 0%,#05070c 38%,#0a2a7a 66%,#0a5cf0 88%,#2a7dff 100%)}
+#s-dock .bar{position:absolute;top:760px;height:400px;left:-330px;width:1300px;border-radius:120px;
+  background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.04));border:2px solid rgba(255,255,255,.16);
+  box-shadow:0 40px 120px rgba(0,0,0,.6), inset 0 2px 0 rgba(255,255,255,.18);backdrop-filter:blur(20px)}
+#s-dock .tile{position:absolute;top:800px;height:320px;border-radius:84px}
+#s-dock .t1{left:-300px;width:320px;background:#f4f5f7;box-shadow:inset 0 -6px 18px rgba(0,0,0,.12)}
+#s-dock .t2{left:-60px;width:250px;background:#0d0f14;border:2px solid rgba(255,255,255,.08);color:#fff;font-size:150px;font-weight:500;display:flex;align-items:center;justify-content:center;letter-spacing:-4px}
+#s-dock .t3{left:200px;width:680px;background:linear-gradient(180deg,#2b8cff,#0469e6);box-shadow:inset 0 3px 0 rgba(255,255,255,.35),inset 0 -10px 30px rgba(0,20,90,.35),0 20px 60px rgba(5,129,249,.45)}
+
+/* type */
+#s-type{background:#0566f2}
+#s-type .w{position:absolute;left:150px;color:#fff;font-weight:600;font-size:150px;letter-spacing:-6px;line-height:1}
+#s-type .lbl{position:absolute;left:62px;top:520px;color:rgba(255,255,255,.8);font-size:20px;line-height:1.3}
+
+/* browser */
+#s-browser{background:#eceef2}
+#s-browser .strip{position:absolute;left:-20px;top:770px;width:400px;height:380px;background:#0581f9}
+#s-browser .dot{position:absolute;top:948px;width:30px;height:30px;border-radius:50%}
+#s-browser .tab{position:absolute;left:200px;top:770px;width:1000px;height:380px;background:#fff;border-radius:120px 0 0 120px;box-shadow:0 30px 80px rgba(20,30,60,.08)}
+#s-browser .url{position:absolute;left:230px;top:1230px;width:900px;height:110px;border-radius:55px;border:3px solid #dde1e8}
+#s-browser .url2{position:absolute;left:230px;top:520px;width:900px;height:90px;border-radius:45px;background:#e3e6eb}
+
+/* nav */
+#s-nav{background:#06080b}
+#s-nav .crumb{position:absolute;top:700px;left:0;width:100%;text-align:center;color:#e8eaef;font-size:26px;font-weight:500}
+#s-nav .crumb span{color:#5b6170;margin:0 22px}
+#s-nav svg{position:absolute;top:925px;width:70px;height:70px}
+#s-nav .ph{position:absolute;left:290px;top:320px;width:500px;height:1280px;border-radius:90px;border:2px solid rgba(255,255,255,.035)}
+
+/* notif */
+#s-notif{background:#eef0f3}
+#s-notif .card{position:absolute;left:170px;top:800px;width:1100px;height:320px;border-radius:80px;background:#fff;box-shadow:0 40px 90px rgba(20,30,60,.10),0 2px 0 rgba(255,255,255,1) inset}
+#s-notif .sep{position:absolute;left:878px;top:900px;width:4px;height:120px;background:#d8dbe2;border-radius:2px}
+#s-notif .txt{position:absolute;left:910px;top:930px;font-size:52px;color:#15181f;white-space:nowrap;font-weight:500}
+#s-notif .lab{position:absolute;left:190px;top:720px;font-size:28px;color:#444b58;font-weight:500}
+#s-notif .lab:before{content:'';display:inline-block;width:14px;height:14px;border-radius:50%;background:#0581f9;margin-right:16px;vertical-align:middle}
+
+/* flow */
+#s-flow{background:#eef0f3}
+#s-flow .glow{position:absolute;left:300px;top:420px;width:1300px;height:1100px;border-radius:50%;background:radial-gradient(closest-side,rgba(5,129,249,.95),rgba(5,129,249,.55) 40%,rgba(5,129,249,0))}
+#s-flow .line{position:absolute;top:959px;height:2px;background:rgba(30,40,60,.18)}
+#s-flow .node{position:absolute;left:180px;top:780px;width:720px;height:360px;border-radius:180px;background:#fff;box-shadow:0 30px 80px rgba(10,40,120,.18)}
+#s-flow .h{position:absolute;width:10px;height:10px;border-radius:50%;background:#1a1f29}
+#s-flow .chip{position:absolute;left:380px;height:58px;padding:0 26px 0 24px;border-radius:29px;background:#fff;box-shadow:0 6px 20px rgba(10,30,80,.10);font-size:25px;color:#1a1e27;display:flex;align-items:center;font-weight:500}
+#s-flow .chip b{color:#0581f9;margin-right:12px;font-weight:700}
+
+/* guide */
+#s-guide{background:#fafbfc}
+#s-guide .sw1{position:absolute;left:-60px;top:560px;width:250px;height:250px;border-radius:60px;background:#10131a}
+#s-guide .sw2{position:absolute;left:880px;top:1340px;width:300px;height:300px;border-radius:70px;background:#0581f9}
+#s-guide .t{position:absolute;font-size:24px;color:#333a46;line-height:1.35;font-weight:500}
+#s-guide .t i{font-style:normal;color:#8a909c}
+
+/* code */
+#s-code{background:#05070b}
+#s-code pre{position:absolute;left:70px;top:420px;font-family:'JetBrains Mono',monospace;font-size:27px;line-height:1.62;color:#dfe3ea}
+#s-code .k{color:#5aa7ff}.s{color:#7fb6ff}.c{color:#4c5466}.n{color:#9aa3b5}
+
+/* phone */
+#s-phone{background:#030406}
+#s-phone .ph{position:absolute;left:175px;top:250px;width:730px;height:1460px;border-radius:120px;
+  background:linear-gradient(140deg,#5d6170,#1d1f26 22%,#0c0d11 50%,#2a2d36 78%,#6b6f7c);padding:14px}
+#s-phone .scr{position:absolute;inset:14px;border-radius:108px;overflow:hidden;background:radial-gradient(ellipse 90% 60% at 50% 48%,#0d1730 0%,#090b12 55%,#07080c 100%)}
+#s-phone .isl{position:absolute;left:258px;top:34px;width:186px;height:54px;border-radius:27px;background:#000}
+#s-phone .st{position:absolute;top:40px;font-size:30px;color:#fff;font-weight:600}
+#s-phone .ring{position:absolute;border-radius:50%;border:2px solid rgba(60,140,255,.35)}
+#s-phone .sl{position:absolute;left:52px;bottom:70px;width:598px;height:124px;border-radius:62px;background:rgba(255,255,255,.08);backdrop-filter:blur(10px)}
+#s-phone .kn{position:absolute;left:62px;bottom:80px;width:104px;height:104px;border-radius:52px;background:#fff;display:flex;align-items:center;justify-content:center}
+
+/* end */
+#s-end{background:#020305}
+#s-end .tag{position:absolute;top:1170px;left:0;width:100%;text-align:center;color:#c9d2e3;font-size:30px;letter-spacing:12px;font-weight:500}
+#s-end .tag span{color:#0581f9;margin:0 14px}
+</style></head>
+<body>
+<div id="stage">
+ <div id="world">
+  <canvas id="gl" class="full" width="1080" height="1920"></canvas>
+  <canvas id="c2" class="full" width="1080" height="1920"></canvas>
+
+  <div class="scene" id="s-dock">
+   <div class="bar"></div>
+   <div class="tile t1"><svg viewBox="0 0 24 24" style="position:absolute;left:170px;top:90px;width:130px;height:130px" fill="none" stroke="#1a1d24" stroke-width="1.6" stroke-linejoin="round"><path d="M12 3 2.5 8 12 13l9.5-5z"/><path d="M2.5 12 12 17l9.5-5"/><path d="M2.5 16 12 21l9.5-5"/></svg></div>
+   <div class="tile t2">Aa</div>
+   <div class="tile t3"></div>
+  </div>
+
+  <div class="scene" id="s-type">
+   <div class="lbl">caps.digital<br>studio</div>
+   <div class="w" style="top:440px;filter:blur(9px);opacity:.85">Marka</div>
+   <div class="w" style="top:590px">Web</div>
+   <div class="w" style="top:690px;filter:blur(3px)">Sosyal</div>
+   <div class="w" style="top:1140px;filter:blur(2px)">Reklam</div>
+   <div class="w" style="top:1290px;filter:blur(7px)">Strateji</div>
+   <div class="w" style="top:1440px;filter:blur(13px);opacity:.8">Tasarım</div>
+  </div>
+
+  <div class="scene" id="s-browser">
+   <div class="url2"></div>
+   <div class="strip"></div>
+   <div class="dot" style="left:48px;background:#ff6a5b"></div>
+   <div class="dot" style="left:96px;background:#ffc23d"></div>
+   <div class="dot" style="left:144px;background:#2fd36b"></div>
+   <div class="tab"></div>
+   <div class="url"></div>
+  </div>
+
+  <div class="scene" id="s-nav">
+   <div class="ph"></div>
+   <div class="crumb">Web<span>/</span>Sosyal Medya<span>/</span>Reklam</div>
+   <svg style="left:-10px" viewBox="0 0 24 24" fill="none" stroke="#6b7180" stroke-width="1.4"><rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/></svg>
+   <svg style="left:115px" viewBox="0 0 24 24" fill="none" stroke="#c9cdd6" stroke-width="1.4"><path d="M4 5h16v11H9l-5 4z" stroke-linejoin="round"/><circle cx="9" cy="10.5" r=".6" fill="#c9cdd6"/><circle cx="12" cy="10.5" r=".6" fill="#c9cdd6"/><circle cx="15" cy="10.5" r=".6" fill="#c9cdd6"/></svg>
+   <svg style="left:895px" viewBox="0 0 24 24" fill="none" stroke="#c9cdd6" stroke-width="1.4"><rect x="3" y="4" width="18" height="12" rx="1.6"/><path d="M9 20h6M12 16v4"/></svg>
+   <svg style="left:1020px" viewBox="0 0 24 24" fill="none" stroke="#6b7180" stroke-width="1.4"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/></svg>
+  </div>
+
+  <div class="scene" id="s-notif">
+   <div class="lab">Yeni proje talebi</div>
+   <div class="card"></div>
+   <div class="sep"></div>
+   <div class="txt">Web sitesi + sosyal medya</div>
+  </div>
+
+  <div class="scene" id="s-flow">
+   <div class="glow"></div>
+   <div class="line" style="left:0;width:180px"></div>
+   <div class="line" style="left:900px;width:200px"></div>
+   <div class="h" style="left:168px;top:924px"></div><div class="h" style="left:168px;top:955px"></div><div class="h" style="left:168px;top:986px"></div>
+   <div class="h" style="left:902px;top:924px"></div><div class="h" style="left:902px;top:955px"></div><div class="h" style="left:902px;top:986px"></div>
+   <div class="node"></div>
+   <div class="chip" style="top:520px"><b>✓</b>Marka analizi</div>
+   <div class="chip" style="top:600px"><b>✓</b>Konumlandırma</div>
+   <div class="chip" style="top:680px"><b>•</b>Kimlik oluşturuluyor…</div>
+  </div>
+
+  <div class="scene" id="s-guide">
+   <div class="sw1"></div>
+   <div class="t" style="left:215px;top:600px">Graphite<br><i>#10131A</i></div>
+   <div class="sw2"></div>
+   <div class="t" style="left:720px;top:1400px;text-align:right">Blue<br><i>#0581F9</i></div>
+   <div class="t" style="left:62px;top:150px"><i>Cap's Digital — Marka Rehberi</i></div>
+   <div class="t" style="left:62px;top:1730px"><i>02 / Renk Sistemi</i></div>
+  </div>
+
+  <div class="scene" id="s-code">
+<pre style="top:330px"><span class="c">// caps.digital — brief.ts</span>
+<span class="k">const</span> brief = {
+  client: <span class="s">"yeni-marka"</span>,
+  scope: [<span class="s">"web"</span>, <span class="s">"sosyal"</span>, <span class="s">"reklam"</span>],
+  tone: <span class="s">"modern"</span>,
+};</pre>
+<pre style="top:1170px"><span class="k">const</span> launch =
+  <span class="k">await</span> studio.build(brief);
+
+<span class="k">await</span> publish({
+  id: launch.id,
+  status: <span class="s">"yayında"</span>,
+});
+<span class="c">// ✓ 3 kanal · 0 hata</span></pre>
+  </div>
+
+  <div class="scene" id="s-phone">
+   <div class="ph"><div class="scr">
+    <div class="isl"></div>
+    <div class="st" style="left:92px">09:41</div>
+    <svg style="position:absolute;right:86px;top:44px" width="96" height="26" viewBox="0 0 96 26"><g fill="#fff"><rect x="0" y="16" width="5" height="9" rx="1"/><rect x="8" y="11" width="5" height="14" rx="1"/><rect x="16" y="6" width="5" height="19" rx="1"/><rect x="24" y="1" width="5" height="24" rx="1"/><rect x="50" y="3" width="38" height="20" rx="5" fill="none" stroke="#fff" stroke-width="2"/><rect x="53" y="6" width="28" height="14" rx="2"/></g></svg>
+    <div style="position:absolute;top:200px;width:100%;text-align:center;color:#9aa1ae;font-size:30px">Gelen arama</div>
+    <div style="position:absolute;top:248px;width:100%;text-align:center;color:#fff;font-size:72px;font-weight:600;letter-spacing:-1px">Yeni Proje</div>
+    <div style="position:absolute;top:340px;width:100%;text-align:center;color:#9aa1ae;font-size:30px">caps.digital</div>
+    <div id="rings"></div>
+    <div style="position:absolute;left:150px;bottom:250px;color:#fff;font-size:24px;text-align:center">⏰<br>Hatırlat</div>
+    <div style="position:absolute;right:150px;bottom:250px;color:#fff;font-size:24px;text-align:center">💬<br>Mesaj</div>
+    <div class="sl"></div>
+    <div class="kn"><svg width="46" height="46" viewBox="0 0 24 24"><path fill="#0581f9" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg></div>
+    <div style="position:absolute;left:0;width:100%;bottom:112px;text-align:center;color:#fff;font-size:30px;font-weight:500">Yanıtla &nbsp;<span style="opacity:.5">›››</span></div>
+   </div></div>
+  </div>
+
+  <div class="scene" id="s-end">
+   <div class="tag">WEB<span>•</span>SOSYAL MEDYA<span>•</span>REKLAM</div>
+  </div>
+ </div>
+
+ <div id="logo">
+  <img id="L-orig" src="logo.png"><img id="L-white" src="logo_white.png"><img id="L-light" src="logo_light.png">
+  <img id="L-outline" src="logo_outline.png"><img id="L-graphite" src="logo_graphite.png">
+ </div>
+ <div id="vig"></div>
+ <canvas id="grain" width="540" height="960" style="width:1080px;height:1920px"></canvas>
+</div>
+
+<script>
+const W=1080,H=1920,FPS=30;
+// ---------- WebGL ----------
+const gl=document.getElementById('gl').getContext('webgl',{preserveDrawingBuffer:true,antialias:true});
+const VS=`attribute vec2 p;void main(){gl_Position=vec4(p,0,1);}`;
+const FS=`precision highp float;
+uniform vec2 R;uniform float T;uniform int S;uniform float U;
+float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+ return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}
+float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<5;i++){v+=a*noise(p);p=p*2.03+vec2(1.7,9.2);a*=.5;}return v;}
+vec3 aces(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
+
+// ---- light cone ----
+float coneW(float y){float k=max(y-.08,0.)/.70;return .022+.05*y+1.02*pow(k,3.1);}
+vec3 cone(vec2 fc){
+ vec2 uv=fc/R; float x=(uv.x-.5)*2.; float y=uv.y;
+ float yb=.80; float w=coneW(min(y,yb)); float wb=coneW(yb);
+ vec3 bg=vec3(.006,.009,.016);
+ float ax=abs(x);
+ float rimB=yb+.014*sqrt(max(1.-(x*x)/(wb*wb),0.));
+ vec3 col=bg;
+ // outer halo
+ float dOut=max(ax-w,0.)*540.;
+ float halo=exp(-dOut/70.)*smoothstep(0.,.35,y)*.55+exp(-dOut/12.)*.25;
+ col+=vec3(.05,.25,1.)*halo*(y<rimB?1.:0.);
+ if(y<rimB && ax<w){
+  float d=ax/w; float e=(w-ax)*540.;
+  vec3 deep=vec3(.0,.06,.42), mid=vec3(.02,.24,1.15), hi=vec3(.55,.75,1.4);
+  float vy=smoothstep(.15,.78,y);
+  vec3 c=mix(mid*1.1,deep,vy*.85);
+  c=mix(c,mid*1.3,pow(d,3.)*.9);
+  float core=exp(-x*x/(.0008+.03*y*y))*(1.-vy)*1.3;
+  c+=hi*core;
+  c+=vec3(.7,.85,1.2)*(exp(-e/2.2)*1.1+exp(-e/16.)*.35)*(.5+.5*smoothstep(.0,.5,y));
+  // moving shimmer
+  float sh=exp(-pow((y-fract(T*.18)*1.2+.1)*10.,2.))*exp(-e/30.)*.35;
+  c+=vec3(.6,.8,1.)*sh;
+  // bottom rim highlight
+  float rb=(rimB-y)*1920.; c+=vec3(.5,.7,1.2)*exp(-rb/3.)*.9*smoothstep(.3,1.,ax/wb+.3);
+  c*=1.-.6*smoothstep(yb-.06,yb,y)*(1.-d);
+  col=c;
+ }
+ // floor reflection
+ if(y>rimB){float fy=(y-yb)*1920.; float el=length(vec2(x/(wb*.95),(y-(yb+.055))/.02));
+   col+=vec3(.03,.12,.5)*exp(-fy/60.)*.35*smoothstep(1.,.2,ax/wb);
+   col+=vec3(.05,.08,.15)*smoothstep(1.1,.9,el)*.5;}
+ return aces(col*1.1);
+}
+
+// ---- silk petals ----
+vec3 silk(vec2 fc){
+ vec2 p=fc/R.y; vec2 c=vec2(.28125,.5);
+ vec2 d=(p-c)*vec2(1.0,.52);
+ float r=length(d); float a=atan(d.y,d.x);
+ float t=T*.12;
+ vec3 col=vec3(.0,.008,.03)*(1.-r);
+ float best=-1.; float bk=0.;
+ for(int k=0;k<6;k++){
+  float fk=float(k);
+  float b=.17+.05*fk+.17*(fbm(vec2(cos(a),sin(a))*1.3+vec2(fk*3.1,fk*1.7+t))-.5)+.010*sin(a*(6.+fk)+fk*2.+t*2.)+.004*sin(a*23.+fk*5.);
+  if(r>b && b>best){best=b;bk=fk;}
+ }
+ if(best>0.){
+  float e=r-best;
+  float fk=bk;
+  // satin folds
+  float ph=a*(5.+fk)+fbm(vec2(cos(a),sin(a))*2.+vec2(r*6.,fk))*5.+r*14.;
+  float fold=sin(ph); float dfold=cos(ph);
+  vec3 n=normalize(vec3(dfold*.65, (fbm(vec2(cos(a),sin(a))*4.+vec2(r*9.,fk*2.))-.5)*1.4, 1.));
+  vec3 L=normalize(vec3(-.4,.7,.6));
+  float dif=max(dot(n,L),0.);
+  float spec=pow(max(dot(reflect(-L,n),vec3(0,0,1)),0.),22.);
+  vec3 base=mix(vec3(.02,.10,.75),vec3(.0,.03,.30),clamp(fk/5.,0.,1.));
+  vec3 cc=base*(.25+1.25*dif)+vec3(.6,.75,1.)*spec*1.8;
+  // frilly bright rim
+  float rim=exp(-e*420.)*1.0+exp(-e*90.)*.18;
+  cc+=vec3(.55,.72,1.2)*rim;
+  // darken deeper
+  cc*=1.-.55*smoothstep(.0,.25,e);
+  // light falls from lower-left
+  cc*=.55+.6*smoothstep(.9,0.,p.y*0.6+ (p.x-c.x)*.4+.2);
+  col=cc;
+ }
+ return aces(col*1.25);
+}
+
+// ---- velvet fabric over paper stack ----
+float folds(vec2 p,float t){
+ float h=0.;
+ h+=.55*sin(p.x*5.5+p.y*2.6+1.3*sin(p.y*1.7)+t*.15);
+ h+=.35*sin(p.x*3.1-p.y*5.2+.8+t*.1);
+ h+=.25*sin(p.x*9.0+p.y*4.0+2.*fbm(p*2.));
+ h+=.6*fbm(p*1.6);
+ return h;
+}
+vec3 paper(vec2 uv){
+ // uv in [0,1], y down
+ vec3 bg=mix(vec3(.80,.77,.71),vec3(.93,.90,.84),smoothstep(.4,1.,uv.x*.6+uv.y*.6));
+ bg*=.85+.15*smoothstep(.3,1.,uv.y);
+ vec3 col=bg;
+ float x0=-.05,x1=.66,yt=.70,yb2=.985,dx=.17,dy=.045;
+ // shadow on floor
+ float sh=smoothstep(.12,0.,max(max(x0-uv.x,uv.x-(x1+dx)),max(yt-dy-uv.y,uv.y-yb2)));
+ col*=1.-.35*sh*smoothstep(.55,1.,uv.y);
+ // side face
+ float sx=(uv.x-x1)/dx;
+ if(sx>0.&&sx<1.){float ty=yt-dy*sx,by=yb2-dy*sx; if(uv.y>ty&&uv.y<by){
+   float rows=fract((uv.y-ty)/(by-ty)*95.+noise(vec2(uv.y*800.,sx*3.))*.5);
+   vec3 c=vec3(.70,.62,.50)*(.85+.15*smoothstep(.0,.5,rows))*(.75+.1*noise(vec2(sx*40.,uv.y*900.)));
+   col=c*(.8+.2*sx);}}
+ if(uv.x>x0&&uv.x<x1&&uv.y>yt&&uv.y<yb2){
+   float rows=fract((uv.y-yt)/(yb2-yt)*95.+noise(vec2(uv.x*30.,uv.y*700.))*.6);
+   vec3 c=vec3(.90,.83,.70)*(.62+.38*smoothstep(.0,.35,rows))*(1.-.12*smoothstep(.7,1.,rows));
+   c*=.92+.08*noise(vec2(uv.x*400.,uv.y*1500.));
+   c*=1.-.18*smoothstep(.75,1.,uv.y);
+   col=c;
+ }
+ // top face
+ float tx=uv.x-x0-(yt-uv.y)/dy*dx;
+ if(uv.y<yt&&uv.y>yt-dy&&tx>0.&&tx<x1-x0) col=vec3(.95,.90,.80);
+ return col;
+}
+vec3 fabric(vec2 fc){
+ vec2 uv=fc/R;
+ vec3 pc=paper(uv);
+ // fabric boundary: covers top, drapes down left over stack
+ float bnd=.655+.13*smoothstep(.62,.05,uv.x)-.05*smoothstep(.62,.9,uv.x)+.012*sin(uv.x*9.+1.)+.006*sin(uv.x*21.+2.);
+ vec2 p=uv*vec2(1.,1.778)*1.6;
+ float h=folds(p,T); float e=.002;
+ float hx=folds(p+vec2(e,0),T)-h, hy=folds(p+vec2(0,e),T)-h;
+ vec3 n=normalize(vec3(-hx/e*.10,-hy/e*.10,1.));
+ vec3 L=normalize(vec3(.6,.5,.6));
+ float dif=max(dot(n,L),0.);
+ float sheen=pow(1.-max(n.z,0.),1.6);
+ vec3 vel=vec3(.0,.03,.38)*(.12+1.2*dif)+vec3(.15,.32,1.)*sheen*1.4;
+ vel+=vec3(.25,.35,.8)*pow(max(dot(reflect(-L,n),vec3(0,0,1)),0.),12.)*.35;
+ vel*=.55+.45*smoothstep(.0,.6,uv.y+.2*uv.x);
+ // edge hem roll
+ float ed=bnd-uv.y;
+ vel*=1.-.5*smoothstep(.02,.0,ed);
+ vel+=vec3(.1,.2,.7)*smoothstep(.012,.0,abs(ed-.008))*.6;
+ float a=smoothstep(-.002,.002,ed);
+ // shadow of fabric on paper
+ float s=smoothstep(.08,0.,-ed)*.55; pc*=1.-s;
+ return aces(mix(pc*.95,vel*1.3,a));
+}
+void main(){
+ vec2 fc=vec2(gl_FragCoord.x,gl_FragCoord.y);
+ // flip so fc.y=0 top for silk/fabric conveniences
+ vec2 f2=vec2(fc.x,R.y-fc.y);
+ vec3 c;
+ if(S==0) c=cone(f2);
+ else if(S==1) c=silk(f2);
+ else c=fabric(f2);
+ // dither
+ c+= (hash(fc+T)-.5)/255.;
+ gl_FragColor=vec4(c,1.);
+}`;
+function sh(t,s){const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(o));return o;}
+const prog=gl.createProgram();gl.attachShader(prog,sh(gl.VERTEX_SHADER,VS));gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(prog);gl.useProgram(prog);
+const buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+const loc=gl.getAttribLocation(prog,'p');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
+const uR=gl.getUniformLocation(prog,'R'),uT=gl.getUniformLocation(prog,'T'),uS=gl.getUniformLocation(prog,'S');
+function drawGL(s,t){gl.viewport(0,0,W,H);gl.uniform2f(uR,W,H);gl.uniform1f(uT,t);gl.uniform1i(uS,s);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);}
+
+// ---------- 2D ----------
+const c2=document.getElementById('c2'),x2=c2.getContext('2d');
+function giant(u){
+ const x=x2; x.setTransform(1,0,0,1,0,0); x.fillStyle='#07080b'; x.fillRect(0,0,W,H);
+ x.save(); x.translate(560,980); x.scale(1+u*.02,1+u*.02);
+ x.filter='blur(5px)';
+ // giant C ring
+ const R1=1150,R2=620;
+ const a0=0.55,a1=Math.PI*2-0.55;
+ const g=x.createLinearGradient(-900,-900,900,900); g.addColorStop(0,'#24262d'); g.addColorStop(.5,'#16171c'); g.addColorStop(1,'#1d1f25');
+ x.beginPath(); x.arc(250,0,R1,a0,a1); x.arc(250,0,R2,a1,a0,true); x.closePath(); x.fillStyle=g; x.fill();
+ x.lineWidth=6; x.strokeStyle='rgba(255,255,255,.07)'; x.stroke();
+ // pixel blocks
+ x.fillStyle='#1c1e24';
+ [[-60,-330,180],[200,-190,170],[60,-40,190],[-260,-130,110],[-100,230,120]].forEach(b=>{x.beginPath();x.roundRect(b[0],b[1],b[2],b[2],14);x.fill();x.strokeStyle='rgba(255,255,255,.06)';x.lineWidth=4;x.stroke();});
+ x.restore(); x.filter='none';
+ const v=x.createRadialGradient(540,960,200,540,960,1200); v.addColorStop(0,'rgba(0,0,0,0)'); v.addColorStop(1,'rgba(0,0,0,.55)'); x.fillStyle=v; x.fillRect(0,0,W,H);
+}
+function construct(u){
+ const x=x2; x.setTransform(1,0,0,1,0,0); x.fillStyle='#05070a'; x.fillRect(0,0,W,H);
+ const p=Math.min(1,u/0.35); const ease=1-Math.pow(1-p,3);
+ x.lineWidth=1.5;
+ const L=240,T=844,Wd=600,Hd=232, s=600/1460;
+ const v=[L,L+Wd,L+0*s+0,L+520*s,L+580*s,L+1460*s, 540];
+ const hz=[T,T+Hd,960,T+135*s,T+337*s,T+398*s,T+463*s];
+ x.strokeStyle='rgba(255,255,255,.16)';
+ v.forEach(xx=>{x.beginPath();x.moveTo(xx,960-ease*1000);x.lineTo(xx,960+ease*1000);x.stroke();});
+ hz.forEach(yy=>{x.beginPath();x.moveTo(540-ease*600,yy);x.lineTo(540+ease*600,yy);x.stroke();});
+ x.strokeStyle='rgba(5,129,249,.55)'; x.setLineDash([6,8]);
+ x.beginPath(); x.arc(L+282*s,T+282*s,282*s*ease+1,0,Math.PI*2); x.stroke();
+ x.beginPath(); x.arc(L+282*s,T+282*s,168*s*ease+1,0,Math.PI*2); x.stroke();
+ x.setLineDash([]);
+ x.fillStyle='#0581f9';
+ [[L,T],[L+Wd,T],[L,T+Hd],[L+Wd,T+Hd],[L+282*s,T+282*s],[L+580*s,T+135*s],[L+580*s,T+463*s]].forEach(q=>{x.fillRect(q[0]-5,q[1]-5,10,10);});
+ x.font='500 20px "JetBrains Mono"'; x.fillStyle='rgba(255,255,255,.45)';
+ x.globalAlpha=ease;
+ x.fillText('600 px',510,T-30); x.fillText('232',L+Wd+24,966); x.fillText('R 116',L+282*s-30,T+282*s+150);
+ x.fillText('x 0240  y 0844',62,1820); x.fillText('CONSTRUCTION',62,110); x.fillText('GRID 8 pt',870,110);
+ x.globalAlpha=1;
+}
+
+// ---------- grain ----------
+const gc=document.getElementById('grain').getContext('2d'); const grains=[];
+for(let i=0;i<6;i++){const id=gc.createImageData(540,960);for(let j=0;j<id.data.length;j+=4){const v=128+(Math.random()+Math.random()-1)*90;id.data[j]=id.data[j+1]=id.data[j+2]=v;id.data[j+3]=255;}grains.push(id);}
+
+// ---------- rings for phone ----------
+const ringsEl=document.getElementById('rings');
+for(let i=0;i<4;i++){const d=document.createElement('div');d.className='ring';ringsEl.appendChild(d);}
+function rings(u){
+ const rs=ringsEl.children; for(let i=0;i<4;i++){
+  const ph=((u*0.55+i/4)%1); const r=180+ph*420; const el=rs[i];
+  el.style.width=r*2+'px';el.style.height=r*2*0.62+'px';el.style.left=(351-r)+'px';el.style.top=(696-r*0.62)+'px';
+  el.style.opacity=(1-ph)*0.9; el.style.background=`radial-gradient(closest-side,rgba(5,100,255,${0.10*(1-ph)}),rgba(5,100,255,0))`;
+ }
+}
+
+// ---------- shots ----------
+const SC={cone:{gl:0,logo:'white'},silk:{gl:1,logo:'white'},fabric:{gl:2,logo:'white'},
+ dock:{dom:'s-dock',logo:'white'},type:{dom:'s-type',logo:'white'},browser:{dom:'s-browser',logo:'light',light:1},
+ nav:{dom:'s-nav',logo:'white'},notif:{dom:'s-notif',logo:'light',light:1},flow:{dom:'s-flow',logo:'light',light:1},
+ guide:{dom:'s-guide',logo:'light',light:1},code:{dom:'s-code',logo:'orig'},phone:{dom:'s-phone',logo:'orig'},
+ giant:{c2:giant,logo:'white'},construct:{c2:construct,logo:'outline'},end:{dom:'s-end',logo:'orig'}};
+const order=['cone','dock','type','browser','nav','cone','silk','notif','giant','flow','dock','guide','code','type','fabric','construct','cone','phone','browser','nav','silk','notif','code','flow','giant','guide','dock','type','fabric','construct','phone','cone'];
+const iv=[2,2,2,2,2,2,2,3,3,3,4,4,5,5,5,6,7,7,8,9,9,10,11,12,13,14,15,16,18,20,22,24];
+const shots=[];let f0=0;order.forEach((s,i)=>{shots.push({s,f0,n:iv[i]});f0+=iv[i];});
+shots.push({s:'end',f0,n:96}); const TOTAL=f0+96;
+window.CUTS=shots.map(s=>s.f0); window.TOTAL=TOTAL;
+
+let cur=null;
+window.setFrame=function(f){
+ let sh=shots[shots.length-1]; for(const s of shots){if(f>=s.f0&&f<s.f0+s.n){sh=s;break;}}
+ const sc=SC[sh.s]; const u=(f-sh.f0)/FPS; const t=f/FPS; const k=(f-sh.f0)/sh.n;
+ document.querySelectorAll('.scene').forEach(e=>e.style.display='none');
+ document.getElementById('gl').style.display=sc.gl!==undefined?'block':'none';
+ document.getElementById('c2').style.display=sc.c2?'block':'none';
+ if(sc.gl!==undefined) drawGL(sc.gl,t+sh.f0*0.37);
+ if(sc.c2) sc.c2(u);
+ if(sc.dom) document.getElementById(sc.dom).style.display='block';
+ if(sh.s==='phone') rings(u);
+ // subtle push-in on background only
+ const z=sh.s==='end'?1:1+0.035*k*Math.min(1,sh.n/12);
+ document.getElementById('world').style.transform=`scale(${z})`;
+ document.querySelectorAll('#logo img').forEach(e=>e.style.display='none');
+ const li=document.getElementById('L-'+sc.logo); li.style.display='block';
+ // end card: light sweep + tag fade
+ const lg=document.getElementById('logo');
+ if(sh.s==='end'){
+   const e=document.getElementById('s-end');
+   const glow=Math.max(0,1-u*0.9);
+   e.style.background=`radial-gradient(ellipse 70% 40% at 50% 50%, rgba(5,80,220,${0.22+0.25*glow}), rgba(2,3,5,1) 70%)`;
+   const tag=e.querySelector('.tag'); const a=Math.min(1,Math.max(0,(u-0.45)/0.6)); tag.style.opacity=a; tag.style.transform=`translateY(${(1-a)*14}px)`; tag.style.filter=`blur(${(1-a)*6}px)`;
+   const sw=(u-0.15)/0.9; lg.style.webkitMaskImage='';
+   li.style.filter=sw>0&&sw<1.2?`drop-shadow(0 0 ${30*Math.sin(Math.min(1,sw)*Math.PI)}px rgba(5,129,249,.7))`:'none';
+ } else { li.style.filter='none'; }
+ if(sh.s==='cone') li.style.filter='drop-shadow(0 0 18px rgba(120,170,255,.5))';
+ document.getElementById('vig').style.opacity=sc.light?0.25:1;
+ gc.putImageData(grains[f%grains.length],0,0);
+ return sh.s;
+};
+window.ready=document.fonts.ready.then(()=>Promise.all([...document.images].map(i=>i.decode())));
+</script>
+</body></html>
