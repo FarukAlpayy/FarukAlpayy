@@ -3,14 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#fbf5ee">
+  <meta name="theme-color" content="#f6e7d8">
   <meta name="robots" content="noindex, nofollow">
-  <title>İkimiz ♥</title>
-  <meta name="claude:search" content="Bir çiftin ortak anı sitesi: birlikte oynanacak ve bitirilen oyunlar için pano, izlenecek film ve dizi listesi, polaroid tarzı fotoğraf galerisi, oyun ekran görüntüleri ve zaman tüneli. Sıcak pastel renkler, el yazısı başlıklar ve film seçme çarkı içerir.">
+  <title>Faruk & Elif ♥</title>
+  <meta name="claude:search" content="Faruk ve Elif için çizimli bir oda şeklinde kişisel anı sitesi. Odadaki eşyalara dokunarak sürüklenebilir fotoğraf panosu, anı kutusu, kasetli film kütüphanesi, kartuşlu oyun listesi, kitaplık, seçim çarkı, aktivite destesi, yapılacaklar, ortak defter, birbirine notlar, zaman kapsülü, özel sözlük, başarımlar ve puanlar açılır. Sıcak pastel renkler ve el yazısı başlıklar.">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💞</text></svg>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
   <script>
     let saved = null;
@@ -18,24 +18,31 @@
     document.documentElement.dataset.theme = saved || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
   </script>
 </head>
-<body>
+<body class="logged-out">
   <header class="topbar">
-    <a href="#/" class="brand"><span class="brand-heart">♥</span><span id="brand-names">İkimiz</span></a>
-    <nav class="nav" id="nav" aria-label="Sayfalar">
-      <a href="#/" data-route="home"><i>🏠</i><span>Ana Sayfa</span></a>
-      <a href="#/oyunlar" data-route="oyunlar"><i>🎮</i><span>Oyunlar</span></a>
-      <a href="#/filmler" data-route="filmler"><i>🎬</i><span>Filmler</span></a>
-      <a href="#/anilar" data-route="anilar"><i>📸</i><span>Anılar</span></a>
-      <a href="#/oyun-anlari" data-route="oyun-anlari"><i>🕹️</i><span>Oyun Anları</span></a>
-      <a href="#/zaman-tuneli" data-route="zaman-tuneli"><i>📅</i><span>Zaman Tüneli</span></a>
-    </nav>
+    <button class="icon-btn" id="menu-btn" aria-label="Menü">☰</button>
+    <a href="#" class="brand"><span class="brand-heart">♥</span><span>Faruk & Elif</span></a>
     <div class="top-actions">
-      <button class="icon-btn" id="theme-btn" title="Açık / koyu tema" aria-label="Tema değiştir">🌙</button>
-      <button class="icon-btn" id="settings-btn" title="Ayarlar" aria-label="Ayarlar">⚙️</button>
+      <button class="icon-btn" id="theme-btn" aria-label="Açık / koyu tema">🌙</button>
+      <button class="icon-btn" id="settings-btn" aria-label="Ayarlar">⚙️</button>
+      <button class="me-chip" id="me" aria-label="Hesabım"></button>
     </div>
   </header>
 
-  <main id="view" class="view"></main>
+  <nav class="menu" id="menu" aria-label="Bölümler"></nav>
+  <div class="menu-shade" id="menu-shade"></div>
+
+  <main id="room" class="room-host"></main>
+
+  <section id="panel" class="panel">
+    <div class="panel-bar">
+      <button class="btn ghost small" id="back">← Odaya dön</button>
+      <h2 id="panel-title"></h2>
+    </div>
+    <div id="panel-body" class="panel-body"></div>
+  </section>
+
+  <div id="login" class="login" hidden></div>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <noscript><p style="text-align:center;padding:2rem">Bu site için JavaScript'in açık olması gerekiyor.</p></noscript>

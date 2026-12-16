@@ -1,7 +1,9 @@
 // Ortak yardımcılar: biçimlendirme, modal pencere, ışık kutusu, görsel işleme.
-import { imageUrl, saveImage, deleteImage } from './db.js';
+import { imageUrl, saveImage, deleteImage, db } from './db.js';
+import { PEOPLE, person, COUPLE } from './config.js';
+import { session } from './auth.js';
 
-export const state = { settings: {} };
+export const state = {};
 export const app = { refresh: async () => {} };
 
 export const $ = (sel, root = document) => root.querySelector(sel);
@@ -10,11 +12,16 @@ export const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 export const esc = (s) =>
   String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
-// ---- İsimler ----
-export const n1 = () => state.settings.name1 || 'Ben';
-export const n2 = () => state.settings.name2 || 'Sevgilim';
-export const whoLabel = (v) => (v === '1' ? n1() : v === '2' ? n2() : v === 'both' ? 'İkimiz' : '');
-export const whoOptions = () => [['', '—'], ['both', 'İkimiz'], ['1', n1()], ['2', n2()]];
+// ---- Kişiler ----
+export const me = () => session.user;
+export const nameOf = (id) => person(id)?.name || '';
+export const whoLabel = (v) => (v === 'both' ? 'İkimiz' : nameOf(v));
+export const whoOptions = () => [['', '—'], ['both', 'İkimiz'], ...PEOPLE.map((p) => [p.id, p.name])];
+export function avatar(id, cls = '') {
+  const p = person(id);
+  if (!p) return '';
+  return `<span class="avatar ${cls}" style="--c:${p.color}" title="${esc(p.name)}">${esc(p.name[0])}</span>`;
+}
 
 // ---- Tarihler ----
 export const dateFromTs = (ts) => {
@@ -28,6 +35,7 @@ export const fmtDate = (d, opts = { day: 'numeric', month: 'long', year: 'numeri
 export const fmtMonth = (d) => fmtDate(d, { month: 'long', year: 'numeric' });
 export const fmtNum = (n) => Number(n).toLocaleString('tr-TR');
 export const daysBetween = (a, b) => Math.round((parseDate(b) - parseDate(a)) / 864e5);
+export const daysTogether = () => daysBetween(COUPLE.start, today());
 export const byDateDesc = (key) => (a, b) => (b[key] || b.createdAt || '').localeCompare(a[key] || a.createdAt || '');
 
 // ---- Görsel kimlik ----
@@ -81,21 +89,49 @@ export async function resizeImage(file, max = 1800, quality = 0.84) {
   return new Promise((r) => c.toBlob(r, 'image/jpeg', quality));
 }
 
-// ---- Puanlar ----
-export const ratingOpts = () => [['', '—'], ...Array.from({ length: 10 }, (_, i) => [String(10 - i), `${10 - i} / 10`])];
+// ---- Puanlar: herkes kendi puanını verir, ortak puan ortalamadır ----
 export function avgRating(item) {
-  const r = [item.rating1, item.rating2].map(Number).filter(Boolean);
-  return r.length ? Math.round((r.reduce((a, b) => a + b, 0) / r.length) * 10) / 10 : null;
+  const r = PEOPLE.map((p) => Number(item.ratings?.[p.id])).filter(Boolean);
+  return r.length ? Math.round((r.reduce((x, y) => x + y, 0) / r.length) * 10) / 10 : null;
 }
+export const fmtScore = (n) => (n == null ? '–' : String(n).replace('.', ','));
 export function ratingsHtml(item, big = false) {
-  const { rating1: r1, rating2: r2 } = item;
-  if (!r1 && !r2) return '';
   const avg = avgRating(item);
+  if (avg == null) return '';
   return `<div class="ratings ${big ? 'big' : ''}">
-    ${r1 ? `<span class="r"><i>${esc(n1())}</i>${r1}</span>` : ''}
-    ${r2 ? `<span class="r"><i>${esc(n2())}</i>${r2}</span>` : ''}
-    ${r1 && r2 ? `<span class="r avg">♥ ${String(avg).replace('.', ',')}</span>` : ''}
+    ${PEOPLE.map((p) => (item.ratings?.[p.id] ? `<span class="r" style="--c:${p.color}"><i>${esc(p.name)}</i>${item.ratings[p.id]}</span>` : '')).join('')}
+    <span class="r avg" title="Ortak puan (ortalama)">♥ ${fmtScore(avg)}</span>
   </div>`;
+}
+/** Detay kartlarında puan verme: sadece giriş yapan kişi kendi satırını değiştirebilir. */
+export function rateWidget(item) {
+  return `<div class="rate-widget">
+    ${PEOPLE.map((p) => {
+      const mine = p.id === me();
+      const v = Number(item.ratings?.[p.id]) || 0;
+      return `<div class="rate-row ${mine ? 'mine' : ''}" style="--c:${p.color}">
+        <span class="rate-name">${avatar(p.id)} ${esc(p.name)}${mine ? ' <small>(sen)</small>' : ''}</span>
+        <span class="rate-dots">${Array.from({ length: 10 }, (_, i) =>
+          `<button type="button" class="dot ${i < v ? 'on' : ''}" data-rate="${i + 1}" ${mine ? '' : 'disabled'} aria-label="${i + 1} puan"></button>`).join('')}</span>
+        <b class="rate-val">${v || '–'}</b>
+      </div>`;
+    }).join('')}
+    <div class="rate-avg">Ortak puanımız: <b>♥ ${fmtScore(avgRating(item))}</b></div>
+  </div>`;
+}
+export function bindRate(root, item, store, onChange) {
+  for (const btn of $$('.rate-row.mine .dot', root)) {
+    btn.onclick = async () => {
+      item.ratings = { ...(item.ratings || {}) };
+      const v = Number(btn.dataset.rate);
+      if (item.ratings[me()] === v) delete item.ratings[me()];
+      else item.ratings[me()] = v;
+      await db.put(store, item);
+      $('.rate-widget', root).outerHTML = rateWidget(item);
+      bindRate(root, item, store, onChange);
+      onChange?.();
+    };
+  }
 }
 
 // ---- Form parçaları ----

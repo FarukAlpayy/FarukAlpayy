@@ -1,115 +1,97 @@
+// Anı albümümüz: oyunlardan ekran görüntüleri ve rastgele görseller. Bir ayakkabı kutusundan dökülen kartlar:
+// kartı çevir, arkasında notu var; "Karıştır" ile yeniden dök.
 import { db, deleteImage } from '../db.js';
 import {
-  $, $$, esc, media, openModal, field, input, select, textarea, dropzone, tagPicker, toast, app, fmtDate,
-  dateFromTs, openLightbox, emptyState, byDateDesc, saveFiles, hydrateImages,
+  $, $$, esc, media, openModal, field, input, textarea, datalist, dropzone, tagPicker, toast, app, fmtDate,
+  dateFromTs, openLightbox, saveFiles, hydrateImages, me, nameOf, hash,
 } from '../ui.js';
 
-export const TAGS = ['komik', 'epik', 'zafer', 'yenilgi', 'bug', 'manzara', 'ilk kez', 'tatlı'];
-let gameFilter = 'all';
-let tagFilter = '';
+export const TAGS = ['komik', 'epik', 'zafer', 'yenilgi', 'bug', 'manzara', 'ilk kez', 'tatlı', 'rastgele'];
+let filter = '';
+let seed = 1;
+let wall = false;
 
-export function shotCard(s, gamesById) {
-  const game = gamesById[s.gameId];
-  return `<figure class="shot" data-id="${s.id}" tabindex="0">
-    ${media({ imageId: s.image, title: s.caption, id: s.id })}
-    <figcaption>
-      ${game ? `<span class="shot-game">🎮 ${esc(game.title)}</span>` : ''}
-      ${s.caption ? `<span class="shot-cap">${esc(s.caption)}</span>` : ''}
-      ${(s.tags || []).length ? `<span class="shot-tags">${s.tags.map((t) => `<span class="tag">#${esc(t)}</span>`).join('')}</span>` : ''}
-    </figcaption>
-  </figure>`;
+export async function renderShots(view) {
+  const shots = await db.list('shots');
+  const games = [...new Set(shots.map((s) => s.game).filter(Boolean))];
+  const tags = [...new Set(shots.flatMap((s) => s.tags || []))];
+  const list = shots.filter((s) => !filter || s.game === filter || (s.tags || []).includes(filter))
+    .sort((a, b) => (hash(a.id + seed) % 1000) - (hash(b.id + seed) % 1000));
+
+  view.innerHTML = `
+    <div class="board-head">
+      <div><h1 class="hand-title">Anı Albümümüz</h1>
+      <p class="muted">Oyunlardan yakaladığımız anlar, rastgele görseller, saçma ekran görüntüleri… Karta dokun, arkasını çevir.</p></div>
+      <div class="actions">
+        <button class="btn primary" id="add">+ Anı ekle</button>
+        ${shots.length ? `<button class="btn ghost" id="shuffle">🎲 Karıştır</button><button class="btn ghost" id="mode">${wall ? '📦 Kutu görünümü' : '🧱 Duvar görünümü'}</button>` : ''}
+      </div>
+    </div>
+    ${shots.length ? `<div class="chips filter-row">
+      <button class="chip ${!filter ? 'active' : ''}" data-f="">Hepsi <b>${shots.length}</b></button>
+      ${games.map((g) => `<button class="chip ${filter === g ? 'active' : ''}" data-f="${esc(g)}">🎮 ${esc(g)}</button>`).join('')}
+      ${tags.map((t) => `<button class="chip ${filter === t ? 'active' : ''}" data-f="${esc(t)}">#${esc(t)}</button>`).join('')}
+    </div>` : ''}
+    <div class="shoebox ${wall ? 'wall' : ''}">
+      ${list.map((s, i) => `
+        <div class="flip" data-id="${s.id}" style="--r:${wall ? 0 : ((hash(s.id + seed) % 15) - 7)}deg;--dy:${wall ? 0 : (hash(s.id + 'y' + seed) % 30) - 15}px;--i:${i}">
+          <div class="flip-inner">
+            <div class="flip-front">${media({ imageId: s.image, id: s.id })}${s.game ? `<span class="flip-game">🎮 ${esc(s.game)}</span>` : ''}</div>
+            <div class="flip-back">
+              <b>${esc(s.title || s.game || 'Bir anı')}</b>
+              ${s.note ? `<p>${esc(s.note)}</p>` : ''}
+              <small>${[fmtDate(s.date), s.by && nameOf(s.by)].filter(Boolean).map(esc).join(' · ')}</small>
+              ${(s.tags || []).length ? `<span class="tags">${s.tags.map((t) => `<i>#${esc(t)}</i>`).join('')}</span>` : ''}
+              <span class="flip-actions"><button class="btn small" data-zoom>🔍 Büyüt</button><button class="btn small ghost" data-edit>✏️</button></span>
+            </div>
+          </div>
+        </div>`).join('') || `<div class="cork-empty"><span>📦</span><p>Kutu henüz boş.<br>Oyunlardan ekran görüntülerinizi ve sevdiğiniz rastgele görselleri buraya atın.</p></div>`}
+    </div>`;
+
+  $('#add', view).onclick = () => openShotForm();
+  $('#shuffle', view)?.addEventListener('click', () => { seed++; app.refresh(); });
+  $('#mode', view)?.addEventListener('click', () => { wall = !wall; app.refresh(); });
+  $$('[data-f]', view).forEach((b) => (b.onclick = () => { filter = b.dataset.f; app.refresh(); }));
+  const byId = Object.fromEntries(shots.map((s) => [s.id, s]));
+  const items = list.map((s) => ({ imageId: s.image, title: s.title || s.game || 'Anı', meta: [s.game, fmtDate(s.date)].filter(Boolean).map(esc).join(' · '), onEdit: () => openShotForm(s) }));
+  $$('.flip', view).forEach((el, i) => {
+    el.onclick = (e) => {
+      if (e.target.closest('[data-zoom]')) return openLightbox(items, i);
+      if (e.target.closest('[data-edit]')) return openShotForm(byId[el.dataset.id]);
+      el.classList.toggle('flipped');
+    };
+  });
+  hydrateImages(view);
 }
 
-export function shotItems(list, gamesById) {
-  return list.map((s) => ({
-    imageId: s.image,
-    title: s.caption || gamesById[s.gameId]?.title || 'Oyun anı',
-    meta: [gamesById[s.gameId]?.title, fmtDate(s.date), (s.tags || []).map((t) => '#' + t).join(' ')]
-      .filter(Boolean).map(esc).join(' · '),
-    onEdit: () => openShotForm(s),
-  }));
-}
-
-export async function openShotForm(shot, { gameId = '' } = {}) {
-  const games = (await db.list('games')).sort((a, b) => a.title.localeCompare(b.title, 'tr'));
-  const s = shot ? { ...shot, tags: [...(shot.tags || [])] } : { gameId, tags: [] };
-  const allTags = [...new Set([...TAGS, ...s.tags])];
+export async function openShotForm(shot, defaults = {}) {
+  const games = [...new Set([...(await db.list('games')).map((g) => g.title), ...(await db.list('shots')).map((s) => s.game).filter(Boolean)])];
+  const s = shot ? { ...shot, tags: [...(shot.tags || [])] } : { tags: [], ...defaults };
   openModal({
-    title: shot ? 'Anı düzenle' : 'Oyun anı ekle 🕹️',
+    title: shot ? 'Anıyı düzenle' : 'Kutuya anı at 📦',
     wide: true,
     body: `<div class="form-grid">
-      ${shot ? `<div class="field full"><div class="edit-preview" data-img="${esc(s.image)}"></div></div>` : dropzone('Ekran görüntülerini seç ya da buraya sürükle')}
-      ${field('Hangi oyun?', select('gameId', [['', '— Seçilmedi'], ...games.map((g) => [g.id, g.title])], s.gameId))}
+      ${shot ? `<div class="field full"><div class="edit-preview" data-img="${esc(s.image)}"></div></div>` : dropzone('Ekran görüntülerini / görselleri seç ya da sürükle')}
+      ${field('Başlık', input('title', s.title, 'placeholder="ör. Tavuk kümesin üstüne çıktı"'))}
+      ${field('Hangi oyun? (varsa)', input('game', s.game, 'list="dl-games"') + datalist('dl-games', games))}
       ${field('Tarih', input('date', s.date, 'type="date"'))}
-      <div class="field full"><span>Etiketler</span>${tagPicker('tags', allTags, s.tags)}
-        ${input('extraTags', '', 'placeholder="Başka etiket ekle (virgülle ayır)"')}</div>
-      ${field('Bu anın hikâyesi', textarea('caption', s.caption, 'placeholder="ör. Son saniyede kurtardığın o an 😅"'), 'full')}
-    </div>
-    ${shot ? '' : '<p class="muted small">Tarihi boş bırakırsan her dosyanın kendi tarihi kullanılır.</p>'}`,
-    submitLabel: shot ? 'Kaydet' : 'Ekle',
+      <div class="field full"><span>Etiketler</span>${tagPicker('tags', [...new Set([...TAGS, ...s.tags])], s.tags)}</div>
+      ${field('Arkasına yazılacak not', textarea('note', s.note, 'rows="2"'), 'full')}
+    </div>`,
+    submitLabel: shot ? 'Kaydet' : 'Kutuya at',
     onSubmit: async (fd, form, btn) => {
-      const tags = [...new Set([
-        ...fd.getAll('tags'),
-        ...(fd.get('extraTags') || '').split(',').map((t) => t.trim().toLocaleLowerCase('tr-TR').replace(/^#/, '')).filter(Boolean),
-      ])];
-      const common = { gameId: fd.get('gameId'), caption: fd.get('caption').trim(), tags };
+      const common = { title: fd.get('title').trim(), game: fd.get('game').trim(), note: fd.get('note').trim(), tags: fd.getAll('tags') };
       if (shot) {
         Object.assign(s, common, { date: fd.get('date') });
         await db.put('shots', s);
-        toast('Güncellendi ✓');
       } else {
-        const files = fd.getAll('files').filter((f) => f.size);
-        if (!files.length) { toast('Önce en az bir görsel seç 📷'); return false; }
-        await saveFiles(files, btn, (image, file) => ({ ...common, image, date: fd.get('date') || dateFromTs(file.lastModified) }), 'shots', db);
-        toast(`${files.length} an eklendi 🕹️`);
+        const files = fd.getAll('files').filter((x) => x.size);
+        if (!files.length) { toast('Önce bir görsel seç 📷'); return false; }
+        await saveFiles(files, btn, (image, file) => ({ ...common, image, by: me(), date: fd.get('date') || dateFromTs(file.lastModified) }), 'shots', db);
+        toast(`${files.length} anı kutuya atıldı 📦`);
       }
       await app.refresh();
     },
-    onDelete: shot
-      ? async () => { await deleteImage(s.image); await db.remove('shots', s.id); toast('Silindi'); await app.refresh(); }
-      : null,
+    onDelete: shot ? async () => { await deleteImage(s.image); await db.remove('shots', s.id); toast('Silindi'); await app.refresh(); } : null,
   });
-}
-
-export async function renderShots(view) {
-  const [shots, games] = await Promise.all([db.list('shots'), db.list('games')]);
-  const gamesById = Object.fromEntries(games.map((g) => [g.id, g]));
-  const usedGames = games.filter((g) => shots.some((s) => s.gameId === g.id));
-  const usedTags = [...new Set(shots.flatMap((s) => s.tags || []))];
-  if (gameFilter !== 'all' && !gamesById[gameFilter]) gameFilter = 'all';
-
-  const list = shots
-    .filter((s) => gameFilter === 'all' || s.gameId === gameFilter)
-    .filter((s) => !tagFilter || (s.tags || []).includes(tagFilter))
-    .sort(byDateDesc('date'));
-
-  view.innerHTML = `
-    <div class="page-head">
-      <div><h1>Oyun Anlarımız</h1><p class="sub">Birlikte oynarken yakaladığımız komik, epik ve güzel anlar</p></div>
-      <button class="btn primary" id="add">+ Ekran görüntüsü ekle</button>
-    </div>
-    ${shots.length ? `<div class="filters">
-      <div class="chips">
-        <button class="chip ${gameFilter === 'all' ? 'active' : ''}" data-game="all">Tüm oyunlar <b>${shots.length}</b></button>
-        ${usedGames.map((g) => `<button class="chip ${gameFilter === g.id ? 'active' : ''}" data-game="${g.id}">${esc(g.title)}</button>`).join('')}
-      </div>
-      ${usedTags.length ? `<div class="chips">${usedTags.map((t) => `<button class="chip tag-chip ${tagFilter === t ? 'active' : ''}" data-tag="${esc(t)}">#${esc(t)}</button>`).join('')}</div>` : ''}
-    </div>` : ''}
-    ${list.length
-      ? `<div class="shot-grid">${list.map((s) => shotCard(s, gamesById)).join('')}</div>`
-      : shots.length
-        ? emptyState('🔍', 'Bu filtreye uyan bir an yok.')
-        : emptyState('🕹️', 'Henüz hiç oyun anı eklenmedi.<br>Komik bir bug, epik bir zafer, güzel bir manzara… hepsi burada saklansın.',
-            '<button class="btn primary" id="add2">İlk anı ekle</button>')}`;
-
-  $('#add', view).onclick = () => openShotForm();
-  $('#add2', view)?.addEventListener('click', () => openShotForm());
-  $$('[data-game]', view).forEach((b) => (b.onclick = () => { gameFilter = b.dataset.game; app.refresh(); }));
-  $$('[data-tag]', view).forEach((b) => (b.onclick = () => { tagFilter = tagFilter === b.dataset.tag ? '' : b.dataset.tag; app.refresh(); }));
-  const items = shotItems(list, gamesById);
-  $$('.shot', view).forEach((el, i) => {
-    el.onclick = () => openLightbox(items, i);
-    el.onkeydown = (e) => e.key === 'Enter' && openLightbox(items, i);
-  });
-  hydrateImages(view);
 }

@@ -3,8 +3,13 @@
 // sadece bu dosyanın içi değişecek; sayfalar aynı fonksiyonları kullanmaya devam edecek.
 
 const DB_NAME = 'ikimiz';
-const VERSION = 1;
-export const STORES = ['settings', 'games', 'movies', 'photos', 'shots', 'moments', 'images'];
+const VERSION = 2;
+export const STORES = [
+  'settings', 'games', 'movies', 'books', 'photos', 'shots', 'journal', 'letters', 'capsules',
+  'todos', 'words', 'meta', 'users', 'images',
+];
+// Yedek, silme ve örnek veri işlemlerinde hesaplara dokunulmaz.
+const DATA_STORES = STORES.filter((s) => s !== 'users');
 
 let dbPromise;
 function open() {
@@ -73,13 +78,15 @@ export async function deleteImage(id) {
   await db.remove('images', id);
 }
 
-// ---- Ayarlar ----
-export async function getSettings() {
-  return (await db.get('settings', 'main')) || { id: 'main', name1: '', name2: '', startDate: '' };
+// ---- Küçük sayaçlar (çark kaç kez döndü vb.) ----
+export async function bump(key, n = 1) {
+  const m = (await db.get('meta', 'stats')) || { id: 'stats' };
+  m[key] = (m[key] || 0) + n;
+  await tx('meta', 'readwrite', (s) => s.put(m));
+  return m[key];
 }
-export async function saveSettings(s) {
-  s.id = 'main';
-  await tx('settings', 'readwrite', (st) => st.put(s));
+export async function stats() {
+  return (await db.get('meta', 'stats')) || {};
 }
 
 // ---- Yedek (dışa / içe aktarma) ----
@@ -88,14 +95,14 @@ const blobToDataURL = (blob) =>
 
 export async function exportAll() {
   const out = { app: 'ikimiz', version: 1, exportedAt: new Date().toISOString(), stores: {} };
-  for (const s of STORES) if (s !== 'images') out.stores[s] = await db.list(s);
+  for (const s of DATA_STORES) if (s !== 'images') out.stores[s] = await db.list(s);
   const imgs = await db.list('images');
   out.images = await Promise.all(imgs.map(async (r) => ({ id: r.id, data: await blobToDataURL(r.blob) })));
   return out;
 }
 
 export async function clearAll() {
-  for (const s of STORES) await db.clear(s);
+  for (const s of DATA_STORES) await db.clear(s);
   urlCache.clear();
 }
 
@@ -103,7 +110,7 @@ export async function importAll(data) {
   if (data?.app !== 'ikimiz') throw new Error('Geçersiz yedek dosyası');
   await clearAll();
   for (const [store, items] of Object.entries(data.stores || {})) {
-    if (!STORES.includes(store)) continue;
+    if (!DATA_STORES.includes(store) || store === 'images') continue;
     for (const it of items) await tx(store, 'readwrite', (s) => s.put(it));
   }
   for (const img of data.images || []) {
