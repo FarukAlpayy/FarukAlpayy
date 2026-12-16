@@ -1,8 +1,13 @@
-import { app, $, hydrateImages, esc, toast, avatar } from './ui.js';
+import { app, $, hydrateImages, esc, toast, avatar, today } from './ui.js';
 import { restoreSession, session, login, hasPassword, setPassword, checkPassword } from './auth.js';
 import { PEOPLE, person } from './config.js';
 import { openSettings } from './settings.js';
-import { SECTIONS } from './sections.js';
+import { SECTIONS, GROUPS } from './sections.js';
+import { logout } from './auth.js';
+import { db, bump } from './db.js';
+import { icon } from './icons.js';
+import { heroScene, campfire, pixelHeart, burst, confetti, duo } from './art.js';
+import { gameState } from './game.js';
 import { renderHome } from './views/home.js';
 import { renderPhotos } from './views/photos.js';
 import { renderShots } from './views/shots.js';
@@ -37,6 +42,7 @@ async function doRender() {
   const sec = SECTIONS.find((x) => x[0] === key);
   document.title = sec ? `${sec[2]} · Faruk & Elif` : 'Faruk & Elif ♥';
   view.dataset.page = VIEWS[key] ? key : 'kapak';
+  document.body.dataset.page = view.dataset.page;
   view.style.setProperty('--tab', sec ? sec[1] : '#f5a3b5');
   await (VIEWS[key] || renderHome)(view);
   hydrateImages(view);
@@ -44,11 +50,8 @@ async function doRender() {
     scrollTo(0, 0);
     view.classList.remove('enter'); void view.offsetWidth; view.classList.add('enter');
   }
-  for (const a of document.querySelectorAll('#menu a')) {
-    const on = a.dataset.k === (VIEWS[key] ? key : '');
-    a.classList.toggle('active', on);
-    if (on && fresh) a.scrollIntoView({ block: 'nearest', inline: 'center' });
-  }
+  for (const a of document.querySelectorAll('#menu a')) a.classList.toggle('active', a.dataset.k === (VIEWS[key] ? key : ''));
+  closeDrawer();
 }
 const render = () => (rendering = rendering.then(doRender, doRender));
 
@@ -56,21 +59,117 @@ app.refresh = async () => {
   const y = scrollY;
   await render();
   scrollTo(0, y);
-  checkNew().catch(() => {});
+  await checkNew().catch(() => {});
+  syncGame().catch(console.error);
 };
 
-// ---- Tema ----
-function setupTheme() {
-  const btn = $('#theme-btn');
-  const sync = () => (btn.textContent = document.documentElement.dataset.theme === 'dark' ? '☀️' : '🌙');
-  btn.onclick = () => {
-    const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+// ---- Seviye, XP ve bildirimler ----
+let last = null;
+async function syncGame(first = false) {
+  const g = await gameState();
+  const pct = Math.round((g.into / g.need) * 100);
+  $('#level').innerHTML = `
+    <div class="lv-top"><span class="lv-badge">${g.level}</span><span><small>Seviye ${g.level}</small><b>${esc(g.title)}</b></span></div>
+    <div class="xp-bar"><i style="width:${pct}%"></i></div>
+    <div class="lv-foot"><span>${g.into} / ${g.need} XP</span><span class="lv-hearts">${icon('heart')} ${g.hearts}</span>${g.streak ? `<span class="lv-streak" title="Üst üste görev yapılan gün">${icon('flame')} ${g.streak}</span>` : ''}</div>`;
+  const rec = await db.get('meta', 'xp');
+  if (!first && last && g.xp > last.xp) {
+    floatXp(g.xp - last.xp);
+    if (g.level > last.level) levelUp(g);
+  } else if (first && rec && g.level > rec.level) {
+    levelUp(g);
+  }
+  if (!rec || rec.xp !== g.xp || rec.level !== g.level) await db.put('meta', { id: 'xp', xp: g.xp, level: g.level });
+  last = { xp: g.xp, level: g.level };
+  app.game = g;
+  await syncBell();
+  return g;
+}
+app.syncGame = () => syncGame();
+
+function floatXp(n) {
+  const lv = $('#level');
+  const r = lv.getBoundingClientRect();
+  const el = document.createElement('span');
+  el.className = 'xp-float';
+  el.textContent = `+${n} XP`;
+  const visible = r.width > 0 && r.right > 0 && getComputedStyle($('#sidebar')).visibility !== 'hidden' && r.left >= 0;
+  el.style.cssText = visible ? `left:${r.left + r.width / 2}px;top:${r.top + 24}px` : 'left:50%;top:90px';
+  document.body.append(el);
+  lv.classList.remove('pulse'); void lv.offsetWidth; lv.classList.add('pulse');
+  setTimeout(() => el.remove(), 1700);
+}
+
+function levelUp(g) {
+  confetti();
+  const d = document.createElement('div');
+  d.className = 'levelup';
+  d.innerHTML = `<div class="levelup-card">${pixelHeart(54)}<small>Seviye atladınız!</small><span class="lu-num">${g.level}</span><b>${esc(g.title)}</b>
+    <button class="btn primary">Devam ♥</button></div>`;
+  document.body.append(d);
+  const close = () => d.remove();
+  d.onclick = close;
+  setTimeout(close, 6000);
+}
+
+async function syncBell() {
+  const [letters, capsules] = await Promise.all([db.list('letters'), db.list('capsules')]);
+  const t = today();
+  const unread = letters.filter((l) => l.to === session.user && !l.readAt);
+  const ready = capsules.filter((c) => c.openAt <= t && !c.openedAt && (c.to === 'both' || c.to === session.user || c.from === session.user));
+  const items = [
+    ...unread.map((l) => `<a href="#notlar" class="pop-item">${icon('mail')}<span><b>${esc(person(l.from)?.name)} sana bir not bıraktı</b><small>Açmak için dokun</small></span></a>`),
+    ...ready.map((c) => `<a href="#kapsul" class="pop-item">${icon('hourglass')}<span><b>Bir zaman kapsülü açılmaya hazır</b><small>${esc(c.title || 'İsimsiz kapsül')}</small></span></a>`),
+  ];
+  $('#bell').innerHTML = icon('bell') + (items.length ? `<span class="dot">${items.length}</span>` : '');
+  $('#bell-pop').innerHTML = `<h4>Bildirimler</h4>${items.join('') || '<p class="muted small pop-empty">Şimdilik yeni bir şey yok.</p>'}`;
+}
+
+// ---- Açılır menüler ----
+const POPS = [['#bell', '#bell-pop'], ['#me', '#me-pop']];
+const closePops = () => { for (const [, q] of POPS) $(q).hidden = true; };
+function setupPops() {
+  for (const [b, p] of POPS) {
+    $(b).onclick = (e) => {
+      e.stopPropagation();
+      const open = $(p).hidden;
+      closePops();
+      if (open && p === '#me-pop') fillMe();
+      $(p).hidden = !open;
+    };
+  }
+  document.addEventListener('click', (e) => { if (!e.target.closest('.pop')) closePops(); });
+}
+function fillMe() {
+  const dark = document.documentElement.dataset.theme === 'dark';
+  $('#me-pop').innerHTML = `
+    <div class="pop-me">${avatar(session.user, 'lg')}<span><b>${esc(person(session.user).name)}</b><small>Faruk & Elif · ${app.game ? `Seviye ${app.game.level}` : ''}</small></span></div>
+    <button class="pop-item" id="pm-theme">${icon(dark ? 'sun' : 'moon')}<span><b>${dark ? 'Gündüz teması' : 'Gece teması'}</b></span></button>
+    <button class="pop-item" id="pm-set">${icon('gear')}<span><b>Ayarlar</b><small>Şifre, yedek, örnek veriler</small></span></button>
+    <button class="pop-item" id="pm-out">${icon('logout')}<span><b>Çıkış yap</b></span></button>`;
+  $('#pm-theme').onclick = () => {
+    const next = dark ? 'light' : 'dark';
     document.documentElement.dataset.theme = next;
     try { localStorage.setItem('theme', next); } catch {}
-    sync();
+    closePops();
   };
-  sync();
+  $('#pm-set').onclick = () => { closePops(); openSettings(); };
+  $('#pm-out').onclick = () => { logout(); location.hash = ''; location.reload(); };
 }
+
+// ---- Kalp gönderme: karakterlere dokununca ----
+let heartTimer;
+async function sendHeart(e) {
+  const x = e?.clientX || innerWidth / 2, y = e?.clientY || 200;
+  burst(x, y, { count: 7, chars: ['♥', '♡', '♥'] });
+  await bump('hearts');
+  clearTimeout(heartTimer);
+  heartTimer = setTimeout(() => {
+    syncGame().catch(() => {});
+    document.dispatchEvent(new CustomEvent('hearts'));
+  }, 450);
+}
+app.sendHeart = sendHeart;
 
 // ---- Giriş ekranı ----
 export function renderLogin(chosen = null, error = '') {
@@ -81,8 +180,9 @@ export function renderLogin(chosen = null, error = '') {
   root.innerHTML = `
     <div class="login-card">
       <div class="login-hearts" aria-hidden="true">${Array.from({ length: 9 }, (_, i) => `<span style="--i:${i}">♥</span>`).join('')}</div>
+      <div class="login-duo">${duo()}</div>
       <h1 class="login-title">Faruk <span>&</span> Elif</h1>
-      <p class="muted">Defterimize hoş geldin. Sen hangimizsin?</p>
+      <p class="muted">Kayıt noktamıza hoş geldin. Sen hangimizsin?</p>
       <div class="who">
         ${PEOPLE.map((x) => `<button type="button" class="who-btn ${chosen === x.id ? 'active' : ''}" data-who="${x.id}" style="--c:${x.color}">${avatar(x.id, 'xl')}<b>${esc(x.name)}</b></button>`).join('')}
       </div>
@@ -125,22 +225,34 @@ async function enter(fresh = false) {
   root.innerHTML = '';
   document.body.classList.remove('logged-out');
   const p = person(session.user);
-  $('#me').innerHTML = `${avatar(p.id)}<span>${esc(p.name)}</span>`;
+  $('#me').innerHTML = `${avatar(p.id)}<span>${esc(p.name)}</span>${icon('down')}`;
   await render();
-  checkNew().catch(() => {});
+  await checkNew().catch(() => {});
+  await syncGame(true).catch(console.error);
   if (fresh) toast(`Hoş geldin ${p.name} ♥`);
 }
 
-// ---- Defter sekmeleri ----
-function setupMenu() {
-  $('#menu').innerHTML = `<a href="#" data-k="" style="--c:#fff7ea">Kapak</a>` +
-    SECTIONS.map(([k, c, , short]) => `<a href="#${k}" data-k="${k}" style="--c:${c}">${esc(short)}</a>`).join('');
-  $('#me').onclick = openSettings;
+// ---- Sol menü ve sahne ----
+function setupShell() {
+  $('#logo').innerHTML = `${pixelHeart(38)}<span>Our Save Point <i>♡</i></span>`;
+  $('#menu').innerHTML = `<a href="#" data-k="">${icon('home')}<span>Ana Sayfa</span></a>` +
+    GROUPS.map(([g, label]) => `<p class="nav-group">${esc(label)}</p>` +
+      SECTIONS.filter((x) => x[5] === g).map(([k, c, , long, ic]) => `<a href="#${k}" data-k="${k}" style="--c:${c}">${icon(ic)}<span>${esc(long)}</span></a>`).join('')).join('');
+  $('#side-art').innerHTML = campfire();
+  $('#hero-scene').innerHTML = heroScene();
+  $('#menu-btn').innerHTML = icon('menu');
+  $('#menu-btn').onclick = () => document.body.classList.add('drawer-open');
+  $('#scrim').onclick = closeDrawer;
+  const duo = $('#hero [data-duo]');
+  duo.addEventListener('click', (e) => { duo.classList.remove('hop'); void duo.getBBox(); duo.classList.add('hop'); sendHeart(e); });
+  duo.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); sendHeart(); } });
+  $('#side-art').onclick = (e) => sendHeart(e);
+  setupPops();
 }
+function closeDrawer() { document.body.classList.remove('drawer-open'); }
 
 window.addEventListener('hashchange', () => session.user && render());
-setupTheme();
-setupMenu();
+setupShell();
 try {
   if (restoreSession()) await enter();
   else renderLogin();

@@ -1,6 +1,6 @@
 // Bugün ne yapalım? Bir iskambil destesi gibi: kart çek, arkasındaki aktiviteyi gör.
 import { db, bump } from '../db.js';
-import { $, $$, esc, toast, today, me } from '../ui.js';
+import { $, $$, esc, toast, today, me, app } from '../ui.js';
 import { ACTIVITIES, MODES } from '../activities.js';
 import { confetti } from './wheel.js';
 
@@ -60,6 +60,7 @@ export async function renderToday(view) {
     st.current = options[Math.floor(Math.random() * options.length)];
     st.seen.add(st.current.t);
     await bump('draws');
+    app.syncGame?.();
     await renderToday(view);
     $('.act-card', view)?.classList.add('flip-in');
   };

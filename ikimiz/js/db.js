@@ -82,6 +82,11 @@ export async function deleteImage(id) {
 export async function bump(key, n = 1) {
   const m = (await db.get('meta', 'stats')) || { id: 'stats' };
   m[key] = (m[key] || 0) + n;
+  // Günlük görevler için bugünün sayaçları da tutuluyor
+  const d = new Date();
+  const day = new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+  if (m.day?.date !== day) m.day = { date: day };
+  m.day[key] = (m.day[key] || 0) + n;
   await tx('meta', 'readwrite', (s) => s.put(m));
   return m[key];
 }

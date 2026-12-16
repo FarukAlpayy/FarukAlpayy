@@ -1,136 +1,260 @@
-// Kapak: anı defterimizin ilk sayfaları. Son fotoğraflar, bu aralar ne yaptığımız, bugünün önerisi ve içindekiler.
-import { db, stats } from '../db.js';
-import { esc, me, daysTogether, today, fmtDate, media, avgRating, fmtScore, hash, nameOf, app } from '../ui.js';
-import { COUPLE, other } from '../config.js';
-import { SECTIONS } from '../sections.js';
+// Ana sayfa: hoş geldin kartı, sayaçlar, birbirimize not, sıradaki maceramız, özel günler,
+// son anılar, bugün ne yapsak, günün görevleri ve başarımlar.
+import { db, bump } from '../db.js';
+import { esc, me, daysTogether, fmtDate, media, hash, nameOf, app, openModal, field, input, select, toast, openLightbox } from '../ui.js';
+import { other } from '../config.js';
 import { ACTIVITIES } from '../activities.js';
-import { evaluate } from './achievements.js';
+import { icon } from '../icons.js';
+import { duo, burst } from '../art.js';
+import { gameState, upcomingDays, specialDays } from '../game.js';
+import { KINDS, setStatus, openItemCard } from './library.js';
 
-const TAPES = ['#f5a3b5cc', '#a9dcc3cc', '#fbe08acc', '#9fc8f0cc', '#c9b5eccc'];
+const TAPES = ['#f5a3b5cc', '#a9dcc3cc', '#fbe08acc', '#9fc3f0cc', '#c9b5eccc'];
 const tape = (seed, cls = '') => `<i class="washi ${cls}" style="--t:${TAPES[hash(seed) % TAPES.length]};--tr:${(hash(seed + 't') % 14) - 7}deg"></i>`;
 let suggestion = null;
 
+const QUEST_LINK = {
+  photo: '#fotograflar', letter: '#notlar', journal: '#defter', spin: '#cark', draw: '#bugun', todo: '#yapilacaklar',
+  word: '#sozluk', shot: '#anilar', rate: '#puanlar', add: '#filmler',
+};
+
 export async function renderHome(view) {
-  const [photos, movies, games, books, letters, capsules, words, journal, todos, shots, ach, st] = await Promise.all([
-    ...['photos', 'movies', 'games', 'books', 'letters', 'capsules', 'words', 'journal', 'todos', 'shots'].map((s) => db.list(s)),
-    evaluate(), stats(),
-  ]);
-  const t = today();
+  const g = await gameState();
+  const { photos, movies, games, letters, shots, todos } = g.data;
   const days = daysTogether();
   const o = other(me());
-  const recent = [...photos].sort((a, b) => (b.date || b.createdAt || '').localeCompare(a.date || a.createdAt || '')).slice(0, 4);
-  const nextMovie = movies.filter((m) => m.status !== 'watched').sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''))[0];
-  const playing = games.filter((g) => g.status === 'playing');
-  const reading = books.filter((b) => b.status === 'reading');
-  const unread = letters.filter((l) => l.to === me() && !l.readAt);
-  const ready = capsules.filter((c) => c.openAt <= t && !c.openedAt && (c.to === 'both' || c.to === me() || c.from === me()));
-  const lastPage = [...journal].sort((a, b) => (b.date || '').localeCompare(a.date || ''))[0];
-  const word = words.length ? words[hash(t) % words.length] : null;
-  const got = ach.filter((a) => a.unlocked);
-  const openTodos = todos.filter((x) => !x.done);
-  suggestion ??= ACTIVITIES[Math.floor(Math.random() * ACTIVITIES.length)];
+  const upcoming = (await upcomingDays()).slice(0, 4);
 
-  const counts = {
-    fotograflar: `${photos.length} fotoğraf`, anilar: `${shots.length} anı`,
-    filmler: `${movies.filter((m) => m.status === 'watched').length} izlendi · ${movies.filter((m) => m.status !== 'watched').length} sırada`,
-    oyunlar: `${games.filter((g) => g.status === 'done').length} bitti · ${games.filter((g) => g.status !== 'done').length} sırada`,
-    kitaplar: `${books.filter((b) => b.status === 'done').length} okundu · ${books.filter((b) => b.status !== 'done').length} sırada`,
-    yapilacaklar: `${todos.filter((x) => x.done).length} yapıldı · ${openTodos.length} bekliyor`,
-    bugun: `${ACTIVITIES.length} öneri`, cark: `${st.spins || 0} kez çevrildi`, defter: `${journal.length} sayfa`,
-    notlar: unread.length ? `${unread.length} yeni not!` : `${letters.length} not`,
-    kapsul: ready.length ? 'açılmaya hazır!' : `${capsules.length} kapsül`, sozluk: `${words.length} kelime`,
-    puanlar: `${[...movies, ...games, ...books].filter(avgRating).length} puanlı`, basarimlar: `${got.length} / ${ach.length} rozet`,
-  };
+  const watched = movies.filter((m) => m.status === 'watched').length;
+  const played = games.filter((x) => x.status !== 'list').length;
+  const memories = photos.length + shots.length;
+  const goals = todos.length;
+  const byCreated = (a, b) => (a.createdAt || '').localeCompare(b.createdAt || '');
+  const nextMovie = movies.filter((m) => m.status !== 'watched').sort(byCreated)[0];
+  const nextGame = games.filter((x) => x.status === 'playing').sort(byCreated)[0] || games.filter((x) => x.status === 'list').sort(byCreated)[0];
+  const note = letters.filter((l) => l.to === me()).sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''))[0];
+  const recent = [
+    ...photos.map((p) => ({ id: p.id, image: p.image, cap: p.note || p.place || 'Bir anımız', date: p.date || p.createdAt?.slice(0, 10) })),
+    ...shots.map((s) => ({ id: s.id, image: s.image, cap: s.title || s.game || 'Oyun anısı', date: s.date || s.createdAt?.slice(0, 10) })),
+  ].sort((a, b) => (b.date || '').localeCompare(a.date || '')).slice(0, 4);
+  const unlocked = g.ach.filter((a) => a.unlocked);
+  const nextAch = g.ach.filter((a) => !a.unlocked).sort((a, b) => b.progress[0] / b.progress[1] - a.progress[0] / a.progress[1])[0];
+  const doneQuests = g.quests.filter((q) => q.done).length;
 
-  // Kapaktaki fotoğraf kolajı: fotoğraf yoksa boş çerçeveler bekliyor
-  const slots = [0, 1, 2, 3].map((i) => {
-    const p = recent[i];
-    const rot = [-6, 4, 3, -4][i];
-    return `<a href="#fotograflar" class="cover-photo c${i}" style="--r:${rot}deg">
-      ${tape('cover' + i)}
-      ${p ? media({ imageId: p.image, id: p.id }) : `<span class="photo-wait">${['ilk fotoğrafımız', 'bir gün batımı', 'komik bir an', 'ikimiz'][i]}<br>buraya ♥</span>`}
-      <span class="cap">${p ? esc(p.note || p.place || fmtDate(p.date, { day: 'numeric', month: 'long' })) : '&nbsp;'}</span>
-    </a>`;
-  }).join('');
-
-  const nowCard = (href, label, item, sub, cls) => `<a href="${href}" class="now-card ${cls}">
-      ${tape(label)}
-      <span class="now-img">${item ? media({ imageId: item.cover, url: item.coverUrl, title: item.title, id: item.id }) : ''}</span>
-      <span class="now-txt"><small>${label}</small><b>${item ? esc(item.title) : '—'}</b><span>${sub}</span></span>
-    </a>`;
+  const stat = (href, ic, n, label) => `<a href="${href}" class="stat">${icon(ic)}<b data-count="${n}">${n}</b><span>${label}</span></a>`;
+  const adv = (kind, item, label, ic, empty, href) => item
+    ? `<article class="adv" data-kind="${kind}" data-id="${item.id}" tabindex="0">
+        <div class="adv-img">${media({ imageId: item.cover, url: item.coverUrl, title: item.title, id: item.id })}</div>
+        <span class="adv-tag">${icon(ic)} ${label}</span>
+        <div class="adv-foot"><b>${esc(item.title)}</b>
+          <button class="adv-check" data-done aria-label="${kind === 'movies' ? 'İzledik' : 'Bitirdik'} olarak işaretle" title="${kind === 'movies' ? 'İzledik!' : 'Bitirdik!'}">${icon('check')}</button></div>
+      </article>`
+    : `<a class="adv empty-adv" href="${href}"><span class="adv-tag">${icon(ic)} ${label}</span><span class="adv-empty">${icon('plus')}<b>${empty}</b></span></a>`;
 
   view.innerHTML = `
-  <section class="cover">
-    <div class="cover-text">
-      <p class="hello">Merhaba ${esc(nameOf(me()))},</p>
-      <h1 class="cover-title">Faruk <span>&</span> Elif</h1>
-      <p class="cover-lead">Bu defter ikimizin. İzlediklerimiz, oynadıklarımız, gittiğimiz yerler ve birbirimize söylediklerimiz burada birikiyor.</p>
-      <div class="stub">
-        <span class="stub-main"><small>Birlikteyiz</small><b>${days}. gün</b></span>
-        <span class="stub-side">${fmtDate(COUPLE.start, { day: 'numeric', month: 'long', year: 'numeric' })}'den beri</span>
+  <div class="home-grid">
+    <div class="row-top">
+      <section class="card welcome">
+        <div class="welcome-text">
+          <h2>Hoş geldin, ${esc(nameOf(me()))}! <i class="hh">♡</i></h2>
+          <p>Birlikte biriktirdiğimiz her şey burada. Oyunlar, filmler, anılar ve daha fazlası…</p>
+          <span class="day-pill">${icon('heart')} Birlikteyiz <b>${days}.</b> gün</span>
+        </div>
+        <button class="welcome-duo" id="w-duo" aria-label="Karakterlere dokun, ${esc(o.to)} kalp gönder" title="Dokun, ${esc(o.to)} kalp gönder">
+          <span class="speech">${icon('heart')}</span>${duo()}
+        </button>
+      </section>
+      <div class="stats">
+        ${stat('#filmler', 'film', watched, 'İzlenen<br>film')}
+        ${stat('#oyunlar', 'game', played, 'Oynanan<br>oyun')}
+        ${stat('#fotograflar', 'image', memories, 'Biriktirilen<br>anı')}
+        ${stat('#yapilacaklar', 'heart', goals, 'Ortak<br>hedef')}
       </div>
     </div>
-    <div class="cover-collage">${slots}
-      <span class="doodle heart" aria-hidden="true"><svg viewBox="0 0 40 36"><path d="M20 34 C6 24 2 16 4 9 C6 2 15 1 20 9 C25 1 34 2 36 9 C38 16 34 24 20 34Z"/></svg></span>
-      <span class="doodle star" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M20 3 l5 11 12 1 -9 8 3 12 -11 -6 -11 6 3 -12 -9 -8 12 -1z"/></svg></span>
-    </div>
-  </section>
 
-  ${unread.length || ready.length ? `<section class="alerts">
-    ${unread.length ? `<a href="#notlar" class="alert envelope-alert">${tape('mail')}<span class="mini-env"></span><span><b>${esc(o.name)} sana ${unread.length > 1 ? unread.length + ' not' : 'bir not'} bıraktı.</b><small>Açmak için dokun</small></span></a>` : ''}
-    ${ready.length ? `<a href="#kapsul" class="alert capsule-alert">${tape('cap')}<span class="mini-lock">✦</span><span><b>Bir zaman kapsülünün günü geldi.</b><small>${esc(ready[0].title || 'İsimsiz kapsül')}</small></span></a>` : ''}
-  </section>` : ''}
+    <aside class="card note-card ${note && !note.readAt ? 'sealed' : ''}">
+      <span class="pin-dot" aria-hidden="true"></span>
+      <h3>Birbirimize Not <i class="hh">♡</i></h3>
+      ${note
+        ? note.readAt
+          ? `<p class="note-text">“${esc(note.text.slice(0, 150))}${note.text.length > 150 ? '…' : ''}”</p><span class="note-from">${esc(nameOf(note.from))}</span>`
+          : `<p class="note-text">${esc(o.name)} sana yeni bir not bıraktı. Henüz açılmadı…</p><a href="#notlar" class="btn small primary">${icon('mail')} Notu aç</a>`
+        : `<p class="note-text">“Seninle oyun oynamak da, film izlemek de, sadece yan yana olmak da çok güzel.”</p>`}
+      <a href="#notlar" class="note-write">${icon('plus')} ${esc(o.to)} not yaz</a>
+    </aside>
 
-  <section class="spread">
-    <h2 class="page-title">Bu aralar</h2>
-    <div class="now-row">
-      ${nowCard('#filmler', 'Sıradaki filmimiz', nextMovie, nextMovie ? esc([nextMovie.kind === 'dizi' ? 'Dizi' : 'Film', nextMovie.genre].filter(Boolean).join(' · ')) : 'Listeye bir film ekleyin', 'm')}
-      ${nowCard('#oyunlar', 'Şu an oynuyoruz', playing[0], playing[0] ? esc(playing[0].platform || playing[0].genre || '') : 'Bir oyun seçin', 'g')}
-      ${nowCard('#kitaplar', 'Okuyoruz', reading[0], reading[0] ? esc(reading[0].author || '') : 'Bir kitap seçin', 'b')}
-    </div>
-  </section>
+    <section class="card next">
+      <h3 class="card-title">Sıradaki Maceramız <i class="hh">♡</i></h3>
+      <div class="adv-row">
+        ${adv('movies', nextMovie, 'Sıradaki filmimiz', 'film', 'İzleme listesine bir film ekleyin', '#filmler')}
+        ${adv('games', nextGame, nextGame?.status === 'playing' ? 'Şu an oynuyoruz' : 'Sıradaki oyunumuz', 'game', 'Oyun listesine bir oyun ekleyin', '#oyunlar')}
+      </div>
+    </section>
 
-  <section class="spread two">
-    <div class="sticky" id="today-note">
-      ${tape('today')}
-      <small>Bugün ne yapalım?</small>
-      <p class="sticky-text">${esc(suggestion.t)}</p>
-      <span class="sticky-meta">${esc(suggestion.modeLabel)} · ${esc(suggestion.cat)}</span>
-      <div class="sticky-actions"><button class="btn small" id="another">Başka bir öneri</button><a class="btn small ghost" href="#bugun">Desteyi aç</a></div>
-    </div>
-    <div class="side-notes">
-      ${lastPage ? `<a href="#defter" class="journal-scrap">${tape('j')}
-        <small>${fmtDate(lastPage.date)} · ${esc(nameOf(lastPage.by))} yazdı</small>
-        <b>${esc(lastPage.title || 'Defterden')}</b>
-        <p>${esc((lastPage.text || '').slice(0, 140))}${(lastPage.text || '').length > 140 ? '…' : ''}</p></a>`
-        : `<a href="#defter" class="journal-scrap">${tape('j')}<small>Not defteri</small><b>Defterin ilk sayfası boş</b><p>Bugünü ilk siz yazın.</p></a>`}
-      ${word ? `<a href="#sozluk" class="word-stamp"><small>Günün kelimesi</small><b>${esc(word.word)}</b><span>${esc(word.meaning)}</span></a>` : ''}
-    </div>
-  </section>
+    <section class="card days">
+      <h3 class="card-title">${icon('calendar')} Özel Günlere Geri Sayım</h3>
+      <ul class="day-list">
+        ${upcoming.map((d) => `<li class="${d.left === 0 ? 'today' : ''} ${d.custom ? 'editable' : ''}" ${d.custom ? `data-day="${d.id}" tabindex="0"` : ''}>
+          <span class="day-ic">${icon(d.icon || 'star')}</span>
+          <span><b>${esc(d.name)}</b><small>${d.left === 0 ? 'Bugün!' : `${d.left} gün kaldı`} · ${fmtDate(d.date, { day: 'numeric', month: 'long' })}</small></span>
+        </li>`).join('')}
+      </ul>
+      <button class="link-btn" id="add-day">${icon('plus')} Özel gün ekle</button>
+    </section>
 
-  <section class="spread">
-    <h2 class="page-title">İçindekiler</h2>
-    <ol class="toc">
-      ${SECTIONS.map(([k, c, label], i) => `<li><a href="#${k}" style="--c:${c}"><span class="toc-n">${i + 1}</span><span class="toc-l">${esc(label)}</span><span class="toc-dots"></span><span class="toc-c">${esc(counts[k])}</span></a></li>`).join('')}
-    </ol>
-  </section>
+    <section class="card memories">
+      <div class="card-head"><h3 class="card-title">Son Eklenen Anılar <i class="hh">♡</i></h3><a href="#fotograflar" class="more">Tüm anılar ${icon('arrow')}</a></div>
+      <div class="polas">
+        ${recent.map((r, i) => `<button class="pola" data-i="${i}" style="--r:${[-3, 2, -1.5, 2.5][i]}deg">
+          ${tape(r.id)}<span class="pola-img">${media({ imageId: r.image, title: r.cap, id: r.id })}</span>
+          <b>${esc(r.cap)} ♡</b><small>${r.date ? fmtDate(r.date, { day: 'numeric', month: 'short', year: 'numeric' }) : ''}</small></button>`).join('')
+          || `<a href="#fotograflar" class="pola-empty">${icon('image')}<b>İlk anınızı ekleyin</b><span>Fotoğraflar ve oyun ekran görüntüleri burada sergilenecek.</span></a>`}
+      </div>
+    </section>
 
-  <section class="spread stickers">
-    <h2 class="page-title">Çıkartmalarımız <small>${got.length} / ${ach.length}</small></h2>
-    <div class="sticker-row">
-      ${got.slice(-8).reverse().map((a, i) => `<a href="#basarimlar" class="sticker" style="--r:${((i * 37) % 18) - 9}deg" title="${esc(a.desc)}"><span>${a.emoji}</span><b>${esc(a.title)}</b></a>`).join('') || '<p class="muted">İlk çıkartmanız ilk eklediğiniz şeyle gelecek.</p>'}
-    </div>
-  </section>
+    <section class="card suggest">
+      <h3 class="card-title">${icon('dice')} Bugün Ne Yapsak?</h3>
+      <div class="suggest-body" id="sg-body">
+        ${suggestion
+          ? `<span class="sg-mode">${esc(suggestion.modeLabel)} · ${esc(suggestion.cat)}</span><p class="sg-text">${esc(suggestion.t)}</p>`
+          : `<p class="muted">Karar veremiyor musunuz?<br>Sizin için rastgele bir öneri seçelim!</p>`}
+      </div>
+      <button class="btn primary roll" id="roll">${icon('shuffle')} ${suggestion ? 'Başka öneri' : 'Öneri getir'}</button>
+    </section>
 
-  <footer class="foot">
-    <p>Faruk & Elif · ${fmtDate(COUPLE.start, { day: 'numeric', month: 'long', year: 'numeric' })} · ${days}. gün</p>
-    ${openTodos.length ? `<p class="muted">Sırada bekleyen ${openTodos.length} planımız var. <a href="#yapilacaklar">Listeye bak</a></p>` : ''}
-  </footer>`;
+    <section class="card quests">
+      <div class="card-head"><h3 class="card-title">${icon('quest')} Günün Görevleri</h3>
+        <span class="q-meta">${g.streak ? `<span class="streak">${icon('flame')} ${g.streak} gün seri</span>` : ''}<span class="q-count">${doneQuests} / ${g.quests.length}</span></span></div>
+      <ul class="quest-list">
+        ${g.quests.map((q) => `<li class="quest ${q.done ? 'done' : ''}">
+          <span class="q-ic">${icon(q.done ? 'check' : q.icon)}</span>
+          <span class="q-body"><b>${esc(q.text)}</b>
+            <span class="q-bar"><i style="width:${Math.round((q.value / q.goal) * 100)}%"></i></span></span>
+          <span class="q-xp">+${q.xp} XP</span>
+          ${q.done ? '' : q.id === 'hearts' ? `<button class="q-go" data-heart title="Kalp gönder" aria-label="Kalp gönder">${icon('heart')}</button>` : `<a class="q-go" href="${QUEST_LINK[q.id]}" title="Göreve git" aria-label="Göreve git">${icon('arrow')}</a>`}
+        </li>`).join('')}
+      </ul>
+      <p class="q-foot">${doneQuests === g.quests.length ? 'Bugünün bütün görevleri tamam! Yarın yenileri gelecek.' : 'Görevler her gün yenilenir; ikiniz de aynı görevleri görüyorsunuz.'}</p>
+    </section>
 
-  view.querySelector('#another').onclick = () => {
-    suggestion = ACTIVITIES[Math.floor(Math.random() * ACTIVITIES.length)];
-    app.refresh();
+    <section class="card trophies">
+      <div class="card-head"><h3 class="card-title">${icon('trophy')} Başarımlar</h3><a href="#basarimlar" class="more">${unlocked.length} / ${g.ach.length} ${icon('arrow')}</a></div>
+      <div class="medals">${unlocked.slice(-6).reverse().map((a) => `<span class="medal" title="${esc(a.title)}: ${esc(a.desc)}">${a.emoji}</span>`).join('') || '<p class="muted small">İlk rozet ilk eklediğiniz şeyle gelecek.</p>'}</div>
+      ${nextAch ? `<div class="next-ach"><small>Sıradaki rozet</small><b>${nextAch.emoji} ${esc(nextAch.title)}</b><span class="muted small">${esc(nextAch.desc)}</span>
+        <span class="q-bar"><i style="width:${Math.round((nextAch.progress[0] / nextAch.progress[1]) * 100)}%"></i></span><small class="muted">${nextAch.progress[0]} / ${nextAch.progress[1]}</small></div>` : ''}
+    </section>
+  </div>`;
+
+  for (const b of view.querySelectorAll('[data-count]')) countUp(b, Number(b.dataset.count));
+
+  // Karakterler: dokununca zıplar ve kalp gönderir
+  const w = view.querySelector('#w-duo');
+  w.onclick = (e) => {
+    const chr = e.target.closest('.chr');
+    for (const c of w.querySelectorAll('.chr')) c.classList.remove('jump');
+    void w.offsetWidth;
+    (chr ? [chr] : [...w.querySelectorAll('.chr')]).forEach((c) => c.classList.add('jump'));
+    app.sendHeart(e);
   };
+  const hb = view.querySelector('[data-heart]');
+  if (hb) hb.onclick = (e) => app.sendHeart(e);
+
+  // Sıradaki macera: karta dokun → detay, tik → bitti
+  for (const a of view.querySelectorAll('.adv[data-id]')) {
+    const kind = a.dataset.kind;
+    const item = (kind === 'movies' ? movies : games).find((x) => x.id === a.dataset.id);
+    a.onclick = (e) => {
+      const done = e.target.closest('[data-done]');
+      if (done) {
+        const r = done.getBoundingClientRect();
+        burst(r.left + r.width / 2, r.top + r.height / 2, { count: 12, chars: ['★', '♥', '✦'] });
+        a.classList.add('completed');
+        setTimeout(() => setStatus(kind, item, KINDS[kind].doneStatus), 450);
+        return;
+      }
+      openItemCard(kind, item);
+    };
+    a.onkeydown = (e) => { if (e.key === 'Enter' && e.target === a) openItemCard(kind, item); };
+  }
+
+  // Anılar: ışık kutusunda aç
+  const lb = recent.map((r) => ({ imageId: r.image, title: r.cap, meta: r.date ? fmtDate(r.date) : '' }));
+  for (const p of view.querySelectorAll('.pola[data-i]')) p.onclick = () => openLightbox(lb, Number(p.dataset.i));
+
+  // Öneri zarı
+  view.querySelector('#roll').onclick = (e) => {
+    const btn = e.currentTarget;
+    const body = view.querySelector('#sg-body');
+    btn.disabled = true;
+    body.classList.remove('landed');
+    body.classList.add('rolling');
+    let n = 0;
+    const tick = setInterval(() => {
+      const s = ACTIVITIES[Math.floor(Math.random() * ACTIVITIES.length)];
+      body.innerHTML = `<span class="sg-mode">${esc(s.modeLabel)} · ${esc(s.cat)}</span><p class="sg-text">${esc(s.t)}</p>`;
+      if (++n > 9) {
+        clearInterval(tick);
+        suggestion = s;
+        body.classList.remove('rolling');
+        body.classList.add('landed');
+        btn.disabled = false;
+        btn.innerHTML = `${icon('shuffle')} Başka öneri`;
+        const r = body.getBoundingClientRect();
+        burst(r.left + r.width / 2, r.top + 20, { count: 8, chars: ['✦', '★'] });
+        bump('draws').then(() => app.syncGame?.());
+      }
+    }, 70);
+  };
+
+  // Özel günler
+  view.querySelector('#add-day').onclick = () => dayForm();
+  for (const li of view.querySelectorAll('[data-day]')) {
+    li.onclick = async () => dayForm((await specialDays()).list.find((x) => x.id === li.dataset.day));
+    li.onkeydown = (e) => { if (e.key === 'Enter') li.onclick(); };
+  }
+}
+
+function countUp(el, to) {
+  if (!to || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const t0 = performance.now();
+  const step = (t) => {
+    const k = Math.min(1, (t - t0) / 700);
+    el.textContent = Math.round(to * (1 - Math.pow(1 - k, 3)));
+    if (k < 1) requestAnimationFrame(step);
+  };
+  el.textContent = '0';
+  requestAnimationFrame(step);
+}
+
+const DAY_ICONS = [['cake', 'Pasta'], ['heart', 'Kalp'], ['ring', 'Yüzük'], ['star', 'Yıldız'], ['game', 'Oyun'], ['film', 'Film'], ['calendar', 'Takvim']];
+
+function dayForm(item) {
+  openModal({
+    title: item ? 'Özel günü düzenle' : 'Özel gün ekle',
+    body: `<div class="form-grid">
+      ${field('Adı', input('name', item?.name || '', `required placeholder="Elif'in doğum günü"`), 'full')}
+      ${field('Tarih', input('date', item?.date || '', 'type="date" required'))}
+      ${field('Simge', select('icon', DAY_ICONS, item?.icon || 'cake'))}
+      <label class="check-field full"><input type="checkbox" name="yearly" ${(item?.yearly ?? true) ? 'checked' : ''}> Her yıl tekrar etsin</label>
+    </div>`,
+    onSubmit: async (fd) => {
+      const name = fd.get('name').trim(), date = fd.get('date');
+      if (!name || !date) { toast('Ad ve tarih gerekli'); return false; }
+      const rec = await specialDays();
+      const x = item || { id: Date.now().toString(36) };
+      Object.assign(x, { name, date, icon: fd.get('icon'), yearly: !!fd.get('yearly'), custom: true });
+      rec.list = [...rec.list.filter((d) => d.id !== x.id), x];
+      await db.put('meta', rec);
+      await app.refresh();
+      toast(`${name} takvime eklendi`);
+    },
+    onDelete: item ? async () => {
+      const rec = await specialDays();
+      rec.list = rec.list.filter((d) => d.id !== item.id);
+      await db.put('meta', rec);
+      await app.refresh();
+    } : null,
+  });
 }
 
 export { tape };

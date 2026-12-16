@@ -1,17 +1,24 @@
-// Defterin bölümleri: [adres, sekme rengi, ad, kısa ad]
+// Sitenin bölümleri: [adres, renk, ad, menüdeki ad, ikon, grup]
 export const SECTIONS = [
-  ['fotograflar', '#f5a3b5', 'Fotoğraf albümü', 'Fotoğraflar'],
-  ['anilar', '#f7c873', 'Anı albümü', 'Anılar'],
-  ['filmler', '#9fc8f0', 'Film & dizi', 'Filmler'],
-  ['oyunlar', '#a9dcc3', 'Oyunlar', 'Oyunlar'],
-  ['kitaplar', '#c9b5ec', 'Kitaplar', 'Kitaplar'],
-  ['yapilacaklar', '#fbe08a', 'Yapılacaklar', 'Yapılacaklar'],
-  ['bugun', '#f8b994', 'Bugün ne yapalım?', 'Bugün'],
-  ['cark', '#f5a3b5', 'Seçim çarkı', 'Çark'],
-  ['defter', '#a9dcc3', 'Not defteri', 'Defter'],
-  ['notlar', '#9fc8f0', 'Birbirimize notlar', 'Notlar'],
-  ['kapsul', '#f7c873', 'Zaman kapsülü', 'Kapsül'],
-  ['sozluk', '#c9b5ec', 'Bizim sözlüğümüz', 'Sözlük'],
-  ['puanlar', '#f8b994', 'Puanlarımız', 'Puanlar'],
-  ['basarimlar', '#fbe08a', 'Başarımlar', 'Başarımlar'],
+  ['oyunlar', '#8fd3c1', 'Oyun kütüphanemiz', 'Oyun Kütüphanemiz', 'game', 'kutuphane'],
+  ['filmler', '#9fc3f0', 'Film & dizi kütüphanemiz', 'Film & Dizi Kütüphanemiz', 'film', 'kutuphane'],
+  ['kitaplar', '#c9b5ec', 'Kitaplığımız', 'Kitaplığımız', 'book', 'kutuphane'],
+  ['fotograflar', '#f5a3b5', 'Anı albümümüz', 'Anı Albümümüz', 'image', 'anilar'],
+  ['anilar', '#f7c873', 'Oyun anılarımız', 'Oyun Anılarımız', 'shot', 'anilar'],
+  ['yapilacaklar', '#fbe08a', 'Yapılacaklar listemiz', 'Yapılacaklar Listemiz', 'check', 'anilar'],
+  ['defter', '#a9dcc3', 'Bizim hikâyemiz', 'Bizim Hikâyemiz', 'story', 'anilar'],
+  ['bugun', '#f8b994', 'Bugün ne yapsak?', 'Bugün Ne Yapsak?', 'dice', 'eglence'],
+  ['cark', '#f5a3b5', 'Seçim çarkı', 'Seçim Çarkı', 'wheel', 'eglence'],
+  ['notlar', '#9fc3f0', 'Birbirimize notlar', 'Birbirimize Notlar', 'mail', 'ozel'],
+  ['kapsul', '#f7c873', 'Zaman kapsülü', 'Zaman Kapsülü', 'hourglass', 'ozel'],
+  ['sozluk', '#c9b5ec', 'Bizim sözlüğümüz', 'Bizim Sözlüğümüz', 'dict', 'ozel'],
+  ['puanlar', '#f8b994', 'Puanlarımız', 'Puanlarımız', 'star', 'ozel'],
+  ['basarimlar', '#fbe08a', 'Başarımlarımız', 'Başarımlarımız', 'trophy', 'ozel'],
+];
+
+export const GROUPS = [
+  ['kutuphane', 'Kütüphanemiz'],
+  ['anilar', 'Anılarımız'],
+  ['eglence', 'Birlikte'],
+  ['ozel', 'Özel Alanımız'],
 ];

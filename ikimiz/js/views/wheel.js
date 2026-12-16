@@ -1,7 +1,7 @@
 // Rastgele seçim çarkı: izlenecek film/dizi, oynanacak oyun ya da okunacak kitap listesinden seçer.
 // Kaynak ve tür elle seçilebilir ya da 🎲 ile onlar da rastgele belirlenir.
 import { db, bump } from '../db.js';
-import { $, $$, esc, media, hydrateImages, toast } from '../ui.js';
+import { $, $$, esc, media, hydrateImages, toast, app } from '../ui.js';
 import { KINDS, colorOf, openItemCard, setStatus, SPINE_COLORS } from './library.js';
 
 const SOURCES = [['movies', '🎬', 'Film / Dizi'], ['games', '🎮', 'Oyun'], ['books', '📚', 'Kitap']];
@@ -130,6 +130,7 @@ async function spin(view, P) {
     await sleep(4300);
     wheel.classList.remove('spinning');
     await bump('spins');
+    app.syncGame?.();
 
     const K = KINDS[source];
     const next = source === 'movies' ? null : source === 'games' ? 'playing' : 'reading';
