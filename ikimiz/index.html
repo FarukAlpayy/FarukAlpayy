@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#f6e7d8">
+  <meta name="theme-color" content="#f3c6cc">
   <meta name="robots" content="noindex, nofollow">
   <title>Faruk & Elif ♥</title>
-  <meta name="claude:search" content="Faruk ve Elif için çizimli bir oda şeklinde kişisel anı sitesi. Odadaki eşyalara dokunarak sürüklenebilir fotoğraf panosu, anı kutusu, kasetli film kütüphanesi, kartuşlu oyun listesi, kitaplık, seçim çarkı, aktivite destesi, yapılacaklar, ortak defter, birbirine notlar, zaman kapsülü, özel sözlük, başarımlar ve puanlar açılır. Sıcak pastel renkler ve el yazısı başlıklar.">
+  <meta name="claude:search" content="Faruk ve Elif için anı defteri (scrapbook) gibi tasarlanmış kişisel bir site. Bantla yapıştırılmış fotoğraflar, yapışkan notlar ve defter sekmeleriyle; sürüklenebilir fotoğraf sayfası, anı albümü, film, oyun ve kitap listeleri, seçim çarkı, aktivite önerileri, yapılacaklar, ortak günlük, birbirine notlar, zaman kapsülü, özel sözlük, rozetler ve ortak puanlar. Pembe kâğıt zemin, el yazısı başlıklar.">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💞</text></svg>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -20,27 +20,15 @@
 </head>
 <body class="logged-out">
   <header class="topbar">
-    <button class="icon-btn" id="menu-btn" aria-label="Menü">☰</button>
-    <a href="#" class="brand"><span class="brand-heart">♥</span><span>Faruk & Elif</span></a>
+    <a href="#" class="brand">Faruk <span>&</span> Elif</a>
     <div class="top-actions">
       <button class="icon-btn" id="theme-btn" aria-label="Açık / koyu tema">🌙</button>
-      <button class="icon-btn" id="settings-btn" aria-label="Ayarlar">⚙️</button>
-      <button class="me-chip" id="me" aria-label="Hesabım"></button>
+      <button class="me-chip" id="me" aria-label="Hesabım ve ayarlar"></button>
     </div>
   </header>
+  <nav class="tabs-strip" id="menu" aria-label="Bölümler"></nav>
 
-  <nav class="menu" id="menu" aria-label="Bölümler"></nav>
-  <div class="menu-shade" id="menu-shade"></div>
-
-  <main id="room" class="room-host"></main>
-
-  <section id="panel" class="panel">
-    <div class="panel-bar">
-      <button class="btn ghost small" id="back">← Odaya dön</button>
-      <h2 id="panel-title"></h2>
-    </div>
-    <div id="panel-body" class="panel-body"></div>
-  </section>
+  <main class="desk"><div id="view" class="sheet"></div></main>
 
   <div id="login" class="login" hidden></div>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>

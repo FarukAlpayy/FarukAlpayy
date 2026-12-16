@@ -29,7 +29,7 @@ export async function renderMovies(view) {
                  <div class="tv-text"><small>ŞİMDİ OYNATILIYOR</small><b>${esc(tv.title)}</b>
                  <span>${KINDS.movies.sub(tv).filter(Boolean).map(esc).join(' · ')}</span>
                  <div class="actions"><button class="btn small primary" id="tv-done">✅ İzledik</button><button class="btn small ghost" id="tv-card">Detay</button><button class="btn small ghost" id="tv-eject">⏏</button></div></div>`
-              : `<div class="tv-static"><b>Bir kaseti buraya sürükle</b><span>ya da bir kasete dokunup oynat</span></div>`}
+              : `<div class="tv-static"><b>Bir bileti buraya sürükle</b><span>ya da bir bilete dokunup seç</span></div>`}
           </div>
           <div class="tv-knobs"><i></i><i></i></div>
         </div>
@@ -39,7 +39,7 @@ export async function renderMovies(view) {
         <h1 class="hand-title">Film & Dizi<br>Kütüphanemiz</h1>
         <p class="muted">${all.filter((m) => m.status !== 'watched').length} izlenecek · ${all.filter((m) => m.status === 'watched').length} izlendi</p>
         <div class="actions">
-          <button class="btn primary" id="add">+ Kaset ekle</button>
+          <button class="btn primary" id="add">+ Film ekle</button>
           <a class="btn ghost" href="#cark">🎡 Çarkı çevir</a>
         </div>
         ${filterBar('movies', all, f)}
@@ -52,7 +52,7 @@ export async function renderMovies(view) {
     </section>
     <section class="shelf-block">
       <h2 class="shelf-title">✅ İzlediklerimiz <span class="count">${watched.length}</span></h2>
-      <div class="shelf tapes watched" data-drop="watched">${watched.map(tape).join('') || '<p class="shelf-empty">İzlediğiniz kasetleri buraya sürükleyin.</p>'}</div>
+      <div class="shelf tapes watched" data-drop="watched">${watched.map(tape).join('') || '<p class="shelf-empty">İzlediğiniz filmlerin biletlerini buraya sürükleyin.</p>'}</div>
     </section>`;
 
   bindFilter(view, f);

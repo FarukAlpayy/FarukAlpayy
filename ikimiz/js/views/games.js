@@ -26,7 +26,7 @@ export async function renderGames(view) {
       <div class="console-wrap">
         <div class="console" data-drop="playing">
           <div class="console-slots">
-            ${playing.length ? playing.map((g) => `<div class="slot-cart">${cart(g)}</div>`).join('') : '<div class="console-empty">Kartuşu buraya tak 🎮<small>(sürükle bırak)</small></div>'}
+            ${playing.length ? playing.map((g) => `<div class="slot-cart">${cart(g)}</div>`).join('') : '<div class="console-empty">Bir oyunu buraya bırak<small>(sürükle bırak)</small></div>'}
           </div>
           <div class="console-body">
             <span class="power ${playing.length ? 'on' : ''}"></span>
@@ -37,9 +37,9 @@ export async function renderGames(view) {
       </div>
       <div class="scene-side">
         <h1 class="hand-title">Oyunlarımız</h1>
-        <p class="muted">${playing.length ? `Şu an <b>${playing.map((g) => esc(g.title)).join(', ')}</b> oynuyoruz.` : 'Şu an konsolda oyun yok.'}
+        <p class="muted">${playing.length ? `Şu an <b>${playing.map((g) => esc(g.title)).join(', ')}</b> oynuyoruz.` : 'Şu an oynadığımız bir oyun yok.'}
           ${hours ? ` Toplam <b>${hours}</b> saat birlikte oynadık.` : ''}</p>
-        <div class="actions"><button class="btn primary" id="add">+ Kartuş ekle</button><a class="btn ghost" href="#cark">🎡 Ne oynasak?</a><a class="btn ghost" href="#anilar">📸 Oyun anları (${shots.length})</a></div>
+        <div class="actions"><button class="btn primary" id="add">+ Oyun ekle</button><a class="btn ghost" href="#cark">🎡 Ne oynasak?</a><a class="btn ghost" href="#anilar">📸 Oyun anları (${shots.length})</a></div>
         ${filterBar('games', all, f)}
       </div>
     </div>

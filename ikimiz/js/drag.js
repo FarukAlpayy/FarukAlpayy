@@ -16,7 +16,7 @@ export function draggable(el, { mode = 'free', hold = 0, onStart, onMove, onEnd,
   const autoScroll = () => {
     if (!dragging || !ghost) return;
     const sc = scroller();
-    const r = sc === document.scrollingElement ? { top: 0, bottom: innerHeight } : sc.getBoundingClientRect();
+    const r = sc === document.scrollingElement ? { top: 100, bottom: innerHeight } : sc.getBoundingClientRect();
     const edge = 80;
     const v = ly < r.top + edge ? -Math.ceil((r.top + edge - ly) / 5) : ly > r.bottom - edge ? Math.ceil((ly - (r.bottom - edge)) / 5) : 0;
     if (v) { sc.scrollTop += v; hover(); }

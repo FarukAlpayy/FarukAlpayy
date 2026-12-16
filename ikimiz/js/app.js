@@ -2,7 +2,8 @@ import { app, $, hydrateImages, esc, toast, avatar } from './ui.js';
 import { restoreSession, session, login, hasPassword, setPassword, checkPassword } from './auth.js';
 import { PEOPLE, person } from './config.js';
 import { openSettings } from './settings.js';
-import { renderRoom, SECTIONS } from './views/room.js';
+import { SECTIONS } from './sections.js';
+import { renderHome } from './views/home.js';
 import { renderPhotos } from './views/photos.js';
 import { renderShots } from './views/shots.js';
 import { renderMovies } from './views/movies.js';
@@ -27,38 +28,34 @@ const VIEWS = {
 const route = () => location.hash.replace(/^#\/?/, '').split(/[/?]/)[0];
 let rendering = Promise.resolve();
 
+let shown = null;
 async function doRender() {
   const key = route();
-  const panel = $('#panel');
-  const body = $('#panel-body');
-  const sec = SECTIONS.find((s) => s[0] === key);
-  if (VIEWS[key]) {
-    $('#panel-title').innerHTML = `<i>${sec[1]}</i> ${esc(sec[2])}`;
-    const fresh = panel.dataset.key !== key;
-    panel.dataset.key = key;
-    await VIEWS[key](body);
-    hydrateImages(body);
-    if (fresh) body.scrollTop = 0;
-    if (!panel.classList.contains('open')) {
-      panel.classList.add('open');
-      document.body.classList.add('in-panel');
-    }
-  } else {
-    panel.dataset.key = '';
-    panel.classList.remove('open');
-    document.body.classList.remove('in-panel');
-    await renderRoom($('#room'));
-    hydrateImages($('#room'));
+  const view = $('#view');
+  const fresh = shown !== key;
+  shown = key;
+  const sec = SECTIONS.find((x) => x[0] === key);
+  document.title = sec ? `${sec[2]} · Faruk & Elif` : 'Faruk & Elif ♥';
+  view.dataset.page = VIEWS[key] ? key : 'kapak';
+  view.style.setProperty('--tab', sec ? sec[1] : '#f5a3b5');
+  await (VIEWS[key] || renderHome)(view);
+  hydrateImages(view);
+  if (fresh) {
+    scrollTo(0, 0);
+    view.classList.remove('enter'); void view.offsetWidth; view.classList.add('enter');
   }
-  for (const a of document.querySelectorAll('#menu a')) a.classList.toggle('active', a.dataset.k === key);
+  for (const a of document.querySelectorAll('#menu a')) {
+    const on = a.dataset.k === (VIEWS[key] ? key : '');
+    a.classList.toggle('active', on);
+    if (on && fresh) a.scrollIntoView({ block: 'nearest', inline: 'center' });
+  }
 }
 const render = () => (rendering = rendering.then(doRender, doRender));
 
 app.refresh = async () => {
-  const body = $('#panel-body');
-  const y = body.scrollTop;
+  const y = scrollY;
   await render();
-  body.scrollTop = y;
+  scrollTo(0, y);
   checkNew().catch(() => {});
 };
 
@@ -80,13 +77,12 @@ export function renderLogin(chosen = null, error = '') {
   const root = $('#login');
   root.hidden = false;
   document.body.classList.add('logged-out');
-  document.body.classList.remove('in-panel', 'menu-open');
   const p = chosen && person(chosen);
   root.innerHTML = `
     <div class="login-card">
       <div class="login-hearts" aria-hidden="true">${Array.from({ length: 9 }, (_, i) => `<span style="--i:${i}">♥</span>`).join('')}</div>
       <h1 class="login-title">Faruk <span>&</span> Elif</h1>
-      <p class="muted">Bizim odamıza hoş geldin. Sen hangimizsin?</p>
+      <p class="muted">Defterimize hoş geldin. Sen hangimizsin?</p>
       <div class="who">
         ${PEOPLE.map((x) => `<button type="button" class="who-btn ${chosen === x.id ? 'active' : ''}" data-who="${x.id}" style="--c:${x.color}">${avatar(x.id, 'xl')}<b>${esc(x.name)}</b></button>`).join('')}
       </div>
@@ -135,22 +131,11 @@ async function enter(fresh = false) {
   if (fresh) toast(`Hoş geldin ${p.name} ♥`);
 }
 
-// ---- Menü ----
+// ---- Defter sekmeleri ----
 function setupMenu() {
-  $('#menu').innerHTML = `<div class="menu-head">Odamızda neler var?</div><a href="#" data-k="">🏠 <span>Odamız</span></a>` +
-    SECTIONS.map(([k, e, l]) => `<a href="#${k}" data-k="${k}">${e} <span>${esc(l)}</span></a>`).join('');
-  const toggle = (open) => document.body.classList.toggle('menu-open', open);
-  $('#menu-btn').onclick = () => toggle(!document.body.classList.contains('menu-open'));
-  $('#menu').onclick = (e) => { if (e.target.closest('a')) toggle(false); };
-  $('#menu-shade').onclick = () => { toggle(false); };
-  $('#back').onclick = () => { location.hash = ''; };
+  $('#menu').innerHTML = `<a href="#" data-k="" style="--c:#fff7ea">Kapak</a>` +
+    SECTIONS.map(([k, c, , short]) => `<a href="#${k}" data-k="${k}" style="--c:${c}">${esc(short)}</a>`).join('');
   $('#me').onclick = openSettings;
-  $('#settings-btn').onclick = openSettings;
-  addEventListener('keydown', (e) => {
-    if (e.key !== 'Escape') return;
-    if (document.body.classList.contains('menu-open')) return toggle(false);
-    if (document.body.classList.contains('in-panel') && !document.querySelector('dialog[open], .lightbox')) location.hash = '';
-  });
 }
 
 window.addEventListener('hashchange', () => session.user && render());

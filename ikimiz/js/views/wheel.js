@@ -137,7 +137,7 @@ async function spin(view, P) {
       <div class="win-img">${media({ imageId: winner.cover, url: winner.coverUrl, title: winner.title, id: winner.id })}</div>
       <div><small>${K.emoji} Çark konuştu${genre ? ` · ${esc(genre)}` : ''}</small><b>${esc(winner.title)}</b>
       <span class="muted small">${K.sub(winner).filter(Boolean).map(esc).join(' · ')}</span>
-      <div class="actions">${next ? `<button class="btn small primary" id="accept">${source === 'games' ? '🎮 Başlıyoruz!' : '📖 Okumaya başla'}</button>` : '<a class="btn small primary" href="#filmler">📺 Kasete git</a>'}
+      <div class="actions">${next ? `<button class="btn small primary" id="accept">${source === 'games' ? '🎮 Başlıyoruz!' : '📖 Okumaya başla'}</button>` : '<a class="btn small primary" href="#filmler">🎬 Filme git</a>'}
       <button class="btn small ghost" id="detail">Detay</button></div></div></div>`;
     hydrateImages(result);
     confetti(result);
