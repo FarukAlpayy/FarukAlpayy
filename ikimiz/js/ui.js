@@ -161,6 +161,23 @@ export function toast(msg) {
   toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
 }
 
+// ---- Onay penceresi (tarayıcının confirm() yerine) ----
+export function askConfirm(message, okLabel = 'Evet, sil') {
+  return new Promise((resolve) => {
+    const d = document.createElement('dialog');
+    d.className = 'modal confirm';
+    d.innerHTML = `<div class="confirm-body"><p>${esc(message)}</p>
+      <div class="actions"><button type="button" class="btn ghost" data-no>Vazgeç</button>
+      <button type="button" class="btn primary" data-yes>${esc(okLabel)}</button></div></div>`;
+    document.body.append(d);
+    let answer = false;
+    $('[data-yes]', d).onclick = () => { answer = true; d.close(); };
+    $('[data-no]', d).onclick = () => d.close();
+    d.addEventListener('close', () => { d.remove(); resolve(answer); });
+    d.showModal();
+  });
+}
+
 // ---- Modal ----
 export function openModal({ title, body, submitLabel = 'Kaydet', onSubmit, onDelete, wide = false, onOpen }) {
   const dlg = document.createElement('dialog');
@@ -201,7 +218,7 @@ export function openModal({ title, body, submitLabel = 'Kaydet', onSubmit, onDel
 
   const del = $('[data-delete]', dlg);
   if (del) del.onclick = async () => {
-    if (!confirm('Silmek istediğine emin misin? Bu geri alınamaz.')) return;
+    if (!(await askConfirm('Silmek istediğine emin misin? Bu geri alınamaz.'))) return;
     await onDelete();
     close();
   };

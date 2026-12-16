@@ -1,5 +1,5 @@
-import { getSettings, saveSettings, exportAll, importAll } from './db.js';
-import { state, app, $, openModal, field, input, toast, today } from './ui.js';
+import { getSettings, saveSettings, exportAll, importAll, clearAll } from './db.js';
+import { state, app, $, openModal, field, input, toast, today, askConfirm } from './ui.js';
 
 export function updateBrand() {
   const s = state.settings;
@@ -25,6 +25,14 @@ export function openSettings() {
           <button type="button" class="btn ghost small" id="exp">⬇️ Yedek indir</button>
           <label class="btn ghost small">⬆️ Yedekten geri yükle<input type="file" accept="application/json,.json" id="imp" hidden></label>
         </div>
+      </div>
+      <div class="settings-box">
+        <h3>🧪 Deneme</h3>
+        <p class="muted small">Siteyi dolu haliyle görmek için örnek oyunlar, filmler ve fotoğraflar yükleyebilirsin. Sonra tek tıkla silersin.</p>
+        <div class="actions">
+          <button type="button" class="btn ghost small" id="demo">✨ Örnek verilerle dene</button>
+          <button type="button" class="btn ghost small danger" id="wipe">🗑️ Tüm verileri sil</button>
+        </div>
       </div>`,
     onSubmit: async (fd) => {
       s.name1 = fd.get('name1').trim();
@@ -49,7 +57,7 @@ export function openSettings() {
       };
       $('#imp', dlg).onchange = async (e) => {
         const file = e.target.files[0];
-        if (!file || !confirm('Yedek yüklenince bu tarayıcıdaki mevcut veriler silinip yedektekiler gelecek. Devam edilsin mi?')) return;
+        if (!file || !(await askConfirm('Yedek yüklenince bu tarayıcıdaki mevcut veriler silinip yedektekiler gelecek. Devam edilsin mi?', 'Evet, yükle'))) return;
         try {
           await importAll(JSON.parse(await file.text()));
           state.settings = await getSettings();
@@ -61,6 +69,27 @@ export function openSettings() {
           console.error(err);
           toast('Bu dosya okunamadı 😕');
         }
+      };
+      const reload = async (msg) => {
+        state.settings = await getSettings();
+        updateBrand();
+        close();
+        location.hash = '#/';
+        await app.refresh();
+        toast(msg);
+      };
+      $('#demo', dlg).onclick = async () => {
+        if (!(await askConfirm('Mevcut verilerin silinip yerine örnek veriler yüklenecek. Devam edilsin mi?', 'Evet, yükle'))) return;
+        close();
+        toast('Örnek veriler hazırlanıyor…');
+        const { loadDemo } = await import('./demo.js');
+        await loadDemo();
+        await reload('Örnek veriler yüklendi ✨');
+      };
+      $('#wipe', dlg).onclick = async () => {
+        if (!(await askConfirm('Bu tarayıcıdaki TÜM veriler (fotoğraflar dahil) silinecek. Emin misin?'))) return;
+        await clearAll();
+        await reload('Tüm veriler silindi');
       };
     },
   });

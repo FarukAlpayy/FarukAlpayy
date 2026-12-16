@@ -46,12 +46,18 @@ const syncThemeIcon = () => (themeBtn.textContent = document.documentElement.dat
 themeBtn.onclick = () => {
   const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
   document.documentElement.dataset.theme = next;
-  localStorage.setItem('theme', next);
+  try { localStorage.setItem('theme', next); } catch {}
   syncThemeIcon();
 };
 syncThemeIcon();
 $('#settings-btn').onclick = openSettings;
 
-state.settings = await getSettings();
-updateBrand();
-await render();
+try {
+  state.settings = await getSettings();
+  updateBrand();
+  await render();
+} catch (err) {
+  console.error(err);
+  $('#view').innerHTML = `<div class="empty"><div class="e-emoji">😕</div>
+    <p>Bu tarayıcı verileri saklamaya izin vermiyor (gizli sekme olabilir).<br>Normal bir pencerede açmayı dene.</p></div>`;
+}

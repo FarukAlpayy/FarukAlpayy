@@ -384,6 +384,10 @@ textarea { min-height: 84px; resize: vertical; }
 .tag-pick input:focus-visible + .chip, .emoji-pick input:focus-visible + span { outline: 3px solid var(--rose); }
 
 .settings-box { margin-top: 1.4rem; padding: 1rem 1.1rem; background: var(--bg2); border-radius: 14px; display: flex; flex-direction: column; gap: .6rem; }
+.confirm-body { padding: 1.6rem; display: flex; flex-direction: column; gap: 1.2rem; }
+.confirm-body p { font-weight: 700; font-size: 1.05rem; }
+.confirm-body .actions { justify-content: flex-end; }
+dialog.modal.confirm { width: min(420px, calc(100vw - 1.5rem)); }
 .settings-box h3 { font-size: 1rem; }
 .settings-box label.btn { cursor: pointer; }
 

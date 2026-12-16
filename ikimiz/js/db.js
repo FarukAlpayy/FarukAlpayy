@@ -94,10 +94,14 @@ export async function exportAll() {
   return out;
 }
 
-export async function importAll(data) {
-  if (data?.app !== 'ikimiz') throw new Error('Geçersiz yedek dosyası');
+export async function clearAll() {
   for (const s of STORES) await db.clear(s);
   urlCache.clear();
+}
+
+export async function importAll(data) {
+  if (data?.app !== 'ikimiz') throw new Error('Geçersiz yedek dosyası');
+  await clearAll();
   for (const [store, items] of Object.entries(data.stores || {})) {
     if (!STORES.includes(store)) continue;
     for (const it of items) await tx(store, 'readwrite', (s) => s.put(it));
