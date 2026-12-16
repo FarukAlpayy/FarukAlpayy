@@ -87,7 +87,11 @@ canvas.full{position:absolute;left:0;top:0;width:1080px;height:1920px;display:no
 /* end */
 #s-end{background:#020305}
 #s-end .tag{position:absolute;top:1170px;left:0;width:100%;text-align:center;color:#c9d2e3;font-size:30px;letter-spacing:12px;font-weight:500}
-#s-end .tag span{color:#0581f9;margin:0 14px}
+#s-end .tag span{color:#0581f9;margin:0 16px}
+#s-end .cl{position:absolute;top:150px;font-size:20px;letter-spacing:5px;color:#5d6678;line-height:1.9;font-weight:500}
+#s-end .cl b{display:block;letter-spacing:0;font-size:28px;color:#e6ebf4;font-weight:500}
+#s-end .l1{left:70px}#s-end .l2{right:70px;text-align:right}
+#s-end .web{position:absolute;bottom:150px;width:100%;text-align:center;font-size:26px;color:#8c95a8;letter-spacing:2px}
 </style></head>
 <body>
 <div id="stage">
@@ -103,7 +107,7 @@ canvas.full{position:absolute;left:0;top:0;width:1080px;height:1920px;display:no
   </div>
 
   <div class="scene" id="s-type">
-   <div class="lbl">caps.digital<br>studio</div>
+   <div class="lbl">Faruk Creative<br>Logo Tasarımı</div>
    <div class="w" style="top:440px;filter:blur(9px);opacity:.85">Marka</div>
    <div class="w" style="top:590px">Web</div>
    <div class="w" style="top:690px;filter:blur(3px)">Sosyal</div>
@@ -194,7 +198,10 @@ canvas.full{position:absolute;left:0;top:0;width:1080px;height:1920px;display:no
   </div>
 
   <div class="scene" id="s-end">
-   <div class="tag">WEB<span>•</span>SOSYAL MEDYA<span>•</span>REKLAM</div>
+   <div class="tag">LOGO TASARIMI<span>·</span>FARUK CREATIVE</div>
+   <div class="cl l1">MÜŞTERİ<br><b>Cap's Digital</b></div>
+   <div class="cl l2">TASARIM<br><b>Faruk Creative</b></div>
+   <div class="web">farukcreative.com</div>
   </div>
  </div>
 
@@ -256,41 +263,66 @@ vec3 cone(vec2 fc){
  return aces(col*1.1);
 }
 
-// ---- silk petals ----
+// ---- silk petals (fan-pleated, lit) ----
+// returns vec4(color, alpha)
+vec4 petal(vec2 p, vec2 piv, float R, float N, float rot, float seed, float depth, float t){
+ vec2 d=p-piv; float rho=length(d); float th0=atan(d.y,d.x)-rot; float th=atan(sin(th0),cos(th0));
+ // ruffle phase along the fan, with organic wobble
+ float wob=.9*fbm(vec2(th*3.+seed, rho*2.+t*.15));
+ float ph=th*N+wob*2.6+seed*7.;
+ float A=smoothstep(R*.25,R,rho);                 // folds grow toward the edge
+ float h=A*sin(ph)*.055;
+ float edge=R+ .022*sin(ph)+.018*(fbm(vec2(th*9.+seed,seed))-.5)+.006*sin(ph*3.1+seed);
+ float e=edge-rho;                                // >0 inside the petal
+ float soft=.0012+depth*.010;                     // depth of field
+ float a=smoothstep(-soft,soft,e);
+ // also limit angular extent so petal tapers
+ a*=smoothstep(.0,.35,1.15-abs(th));
+ if(a<=0.) return vec4(0);
+ // normal from analytic-ish derivative
+ float dph_drho=.0; float dh_dth=A*cos(ph)*.055*N/max(rho,.05);
+ float dh_drho=(smoothstep(R*.25,R,rho+.002)-A)/.002*sin(ph)*.055;
+ vec2 tr=normalize(d), tt=vec2(-tr.y,tr.x);
+ vec2 g=tr*dh_drho+tt*dh_dth*.55;
+ vec3 n=normalize(vec3(-g*3.6,1.));
+ vec3 V=vec3(0,0,1);
+ vec3 L1=normalize(vec3(.55,-.65,.55));   // key from top-right (y down)
+ vec3 L2=normalize(vec3(-.6,.5,.4));      // soft fill
+ float dif=max(dot(n,L1),0.)*.9+max(dot(n,L2),0.)*.25;
+ // anisotropic satin sheen across fold direction
+ vec3 Hh=normalize(L1+V); float TdH=dot(vec3(tt,0),Hh);
+ float sheen=pow(sqrt(max(1.-TdH*TdH,0.)),60.)*.55;
+ float spec=pow(max(dot(n,Hh),0.),70.)*.9;
+ // translucency near the thin edge
+ float trans=exp(-max(e,0.)*55.)*(.55+.45*sin(ph)*.5+.25);
+ float ao=.35+.65*(.5+.5*sin(ph+.4));               // troughs darker
+ vec3 base=vec3(.012,.085,.62);
+ vec3 c=base*(.08+1.25*dif)*ao;
+ c+=vec3(.45,.62,1.)*sheen*ao + vec3(.75,.85,1.)*spec;
+ c+=vec3(.20,.42,1.05)*trans*.8;
+ c+=vec3(.75,.85,1.1)*exp(-max(e,0.)*900.)*.55*(.6+.4*sin(ph));   // lit rim
+ // inner falloff into shadow
+ c*=mix(.25,1.,smoothstep(R*.15,R*.85,rho));
+ // fine silk texture
+ c*=.94+.06*noise(vec2(th*400.,rho*60.));
+ // depth: back layers darker, hazier
+ c=mix(c,vec3(.0,.02,.10),depth*.55);
+ return vec4(c,a);
+}
 vec3 silk(vec2 fc){
- vec2 p=fc/R.y; vec2 c=vec2(.28125,.5);
- vec2 d=(p-c)*vec2(1.0,.52);
- float r=length(d); float a=atan(d.y,d.x);
- float t=T*.12;
- vec3 col=vec3(.0,.008,.03)*(1.-r);
- float best=-1.; float bk=0.;
- for(int k=0;k<6;k++){
-  float fk=float(k);
-  float b=.17+.05*fk+.17*(fbm(vec2(cos(a),sin(a))*1.3+vec2(fk*3.1,fk*1.7+t))-.5)+.010*sin(a*(6.+fk)+fk*2.+t*2.)+.004*sin(a*23.+fk*5.);
-  if(r>b && b>best){best=b;bk=fk;}
- }
- if(best>0.){
-  float e=r-best;
-  float fk=bk;
-  // satin folds
-  float ph=a*(5.+fk)+fbm(vec2(cos(a),sin(a))*2.+vec2(r*6.,fk))*5.+r*14.;
-  float fold=sin(ph); float dfold=cos(ph);
-  vec3 n=normalize(vec3(dfold*.65, (fbm(vec2(cos(a),sin(a))*4.+vec2(r*9.,fk*2.))-.5)*1.4, 1.));
-  vec3 L=normalize(vec3(-.4,.7,.6));
-  float dif=max(dot(n,L),0.);
-  float spec=pow(max(dot(reflect(-L,n),vec3(0,0,1)),0.),22.);
-  vec3 base=mix(vec3(.02,.10,.75),vec3(.0,.03,.30),clamp(fk/5.,0.,1.));
-  vec3 cc=base*(.25+1.25*dif)+vec3(.6,.75,1.)*spec*1.8;
-  // frilly bright rim
-  float rim=exp(-e*420.)*1.0+exp(-e*90.)*.18;
-  cc+=vec3(.55,.72,1.2)*rim;
-  // darken deeper
-  cc*=1.-.55*smoothstep(.0,.25,e);
-  // light falls from lower-left
-  cc*=.55+.6*smoothstep(.9,0.,p.y*0.6+ (p.x-c.x)*.4+.2);
-  col=cc;
- }
- return aces(col*1.25);
+ vec2 p=fc/R.y;                  // x 0..0.5625, y 0..1 (down)
+ float t=T;
+ vec3 col=vec3(.0,.004,.018)+vec3(.0,.02,.09)*exp(-pow(length((p-vec2(.28,.5))*vec2(1.,.7))*3.,2.));
+ vec4 L;
+ // back to front
+ L=petal(p,vec2(.78,.05),.52,7.,2.55,3.1,1.,t);  col=mix(col,L.rgb,L.a);
+ L=petal(p,vec2(-.22,.95),.50,6.,-.75,8.4,1.,t); col=mix(col,L.rgb,L.a);
+ L=petal(p,vec2(-.30,.30),.52,8.,.20,1.7,.55,t); col=mix(col,L.rgb,L.a);
+ L=petal(p,vec2(.86,.72),.53,7.,3.30,5.2,.55,t); col=mix(col,L.rgb,L.a);
+ L=petal(p,vec2(-.36,.70),.50,9.,.05,2.9,0.,t);  col=mix(col,L.rgb,L.a);
+ L=petal(p,vec2(.92,.36),.52,8.,3.05,6.6,0.,t);  col=mix(col,L.rgb,L.a);
+ L=petal(p,vec2(.30,1.32),.40,7.,-1.57,4.4,.2,t);col=mix(col,L.rgb,L.a);
+ return aces(col*1.35);
 }
 
 // ---- velvet fabric over paper stack ----
@@ -462,7 +494,8 @@ window.setFrame=function(f){
    const e=document.getElementById('s-end');
    const glow=Math.max(0,1-u*0.9);
    e.style.background=`radial-gradient(ellipse 70% 40% at 50% 50%, rgba(5,80,220,${0.22+0.25*glow}), rgba(2,3,5,1) 70%)`;
-   const tag=e.querySelector('.tag'); const a=Math.min(1,Math.max(0,(u-0.45)/0.6)); tag.style.opacity=a; tag.style.transform=`translateY(${(1-a)*14}px)`; tag.style.filter=`blur(${(1-a)*6}px)`;
+   const fade=(el,d)=>{const a=Math.min(1,Math.max(0,(u-d)/0.6));el.style.opacity=a;el.style.transform=`translateY(${(1-a)*14}px)`;el.style.filter=`blur(${(1-a)*6}px)`;};
+   fade(e.querySelector('.tag'),0.45); fade(e.querySelector('.l1'),0.8); fade(e.querySelector('.l2'),0.9); fade(e.querySelector('.web'),1.1);
    const sw=(u-0.15)/0.9; lg.style.webkitMaskImage='';
    li.style.filter=sw>0&&sw<1.2?`drop-shadow(0 0 ${30*Math.sin(Math.min(1,sw)*Math.PI)}px rgba(5,129,249,.7))`:'none';
  } else { li.style.filter='none'; }
