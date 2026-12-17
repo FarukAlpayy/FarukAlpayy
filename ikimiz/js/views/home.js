@@ -6,17 +6,14 @@ import { other } from '../config.js';
 import { ACTIVITIES } from '../activities.js';
 import { icon } from '../icons.js';
 import { duo, burst } from '../art.js';
-import { gameState, upcomingDays, specialDays } from '../game.js';
+import { gameState, upcomingDays, specialDays, nextAchievements } from '../game.js';
+import { routeOf } from './achievements.js';
 import { KINDS, setStatus, openItemCard } from './library.js';
 
 const TAPES = ['#f5a3b5cc', '#a9dcc3cc', '#fbe08acc', '#9fc3f0cc', '#c9b5eccc'];
 const tape = (seed, cls = '') => `<i class="washi ${cls}" style="--t:${TAPES[hash(seed) % TAPES.length]};--tr:${(hash(seed + 't') % 14) - 7}deg"></i>`;
 let suggestion = null;
 
-const QUEST_LINK = {
-  photo: '#fotograflar', letter: '#notlar', journal: '#defter', spin: '#cark', draw: '#bugun', todo: '#yapilacaklar',
-  word: '#sozluk', shot: '#anilar', rate: '#puanlar', add: '#filmler',
-};
 
 export async function renderHome(view) {
   const g = await gameState();
@@ -38,8 +35,8 @@ export async function renderHome(view) {
     ...shots.map((s) => ({ id: s.id, image: s.image, cap: s.title || s.game || 'Oyun anısı', date: s.date || s.createdAt?.slice(0, 10) })),
   ].sort((a, b) => (b.date || '').localeCompare(a.date || '')).slice(0, 4);
   const unlocked = g.ach.filter((a) => a.unlocked);
-  const nextAch = g.ach.filter((a) => !a.unlocked).sort((a, b) => b.progress[0] / b.progress[1] - a.progress[0] / a.progress[1])[0];
-  const doneQuests = g.quests.filter((q) => q.done).length;
+  const path = nextAchievements(g.ach, { actionable: true }).slice(0, 3);
+  const timeAch = nextAchievements(g.ach).find((a) => !routeOf(a.id));
 
   const stat = (href, ic, n, label) => `<a href="${href}" class="stat">${icon(ic)}<b data-count="${n}">${n}</b><span>${label}</span></a>`;
   const adv = (kind, item, label, ic, empty, href) => item
@@ -123,25 +120,24 @@ export async function renderHome(view) {
     </section>
 
     <section class="card quests">
-      <div class="card-head"><h3 class="card-title">${icon('quest')} Günün Görevleri</h3>
-        <span class="q-meta">${g.streak ? `<span class="streak">${icon('flame')} ${g.streak} gün seri</span>` : ''}<span class="q-count">${doneQuests} / ${g.quests.length}</span></span></div>
+      <div class="card-head"><h3 class="card-title">${icon('trophy')} Rozet Yolu</h3>
+        <span class="q-meta"><span class="q-count">${unlocked.length} / ${g.ach.length}</span></span></div>
       <ul class="quest-list">
-        ${g.quests.map((q) => `<li class="quest ${q.done ? 'done' : ''}">
-          <span class="q-ic">${icon(q.done ? 'check' : q.icon)}</span>
-          <span class="q-body"><b>${esc(q.text)}</b>
-            <span class="q-bar"><i style="width:${Math.round((q.value / q.goal) * 100)}%"></i></span></span>
-          <span class="q-xp">+${q.xp} XP</span>
-          ${q.done ? '' : q.id === 'hearts' ? `<button class="q-go" data-heart title="Kalp gönder" aria-label="Kalp gönder">${icon('heart')}</button>` : `<a class="q-go" href="${QUEST_LINK[q.id]}" title="Göreve git" aria-label="Göreve git">${icon('arrow')}</a>`}
-        </li>`).join('')}
+        ${path.map((a) => `<li class="quest">
+          <span class="q-ic q-emoji">${a.emoji}</span>
+          <span class="q-body"><b>${esc(a.title)}</b><small class="muted">${esc(a.desc)}</small>
+            <span class="q-bar"><i style="width:${Math.round((a.progress[0] / a.progress[1]) * 100)}%"></i></span></span>
+          <span class="q-xp">${a.progress[0]} / ${a.progress[1]}</span>
+          <a class="q-go" href="#${routeOf(a.id)}" title="Bölüme git" aria-label="Bölüme git">${icon('arrow')}</a>
+        </li>`).join('') || '<li class="muted">Açılacak rozet kalmadı. Efsanesiniz!</li>'}
       </ul>
-      <p class="q-foot">${doneQuests === g.quests.length ? 'Bugünün bütün görevleri tamam! Yarın yenileri gelecek.' : 'Görevler her gün yenilenir; ikiniz de aynı görevleri görüyorsunuz.'}</p>
+      ${timeAch ? `<p class="q-foot">${icon('heart')} Zamanla gelecek: <b>${esc(timeAch.title)}</b> · ${Math.max(0, timeAch.progress[1] - timeAch.progress[0])} gün kaldı</p>` : ''}
     </section>
 
     <section class="card trophies">
       <div class="card-head"><h3 class="card-title">${icon('trophy')} Başarımlar</h3><a href="#basarimlar" class="more">${unlocked.length} / ${g.ach.length} ${icon('arrow')}</a></div>
       <div class="medals">${unlocked.slice(-6).reverse().map((a) => `<span class="medal" title="${esc(a.title)}: ${esc(a.desc)}">${a.emoji}</span>`).join('') || '<p class="muted small">İlk rozet ilk eklediğiniz şeyle gelecek.</p>'}</div>
-      ${nextAch ? `<div class="next-ach"><small>Sıradaki rozet</small><b>${nextAch.emoji} ${esc(nextAch.title)}</b><span class="muted small">${esc(nextAch.desc)}</span>
-        <span class="q-bar"><i style="width:${Math.round((nextAch.progress[0] / nextAch.progress[1]) * 100)}%"></i></span><small class="muted">${nextAch.progress[0]} / ${nextAch.progress[1]}</small></div>` : ''}
+      <p class="muted small trophy-foot">Rozetler siz birlikte bir şeyler yaptıkça kendiliğinden açılır.</p>
     </section>
   </div>`;
 

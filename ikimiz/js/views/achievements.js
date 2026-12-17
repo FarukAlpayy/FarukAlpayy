@@ -85,12 +85,24 @@ export const ACHIEVEMENTS = [
   step('fight', '🥊', 'Büyük tartışma', 'Puanlarımız arasında 5+ fark oldu', 'bigFight', 1),
 ];
 
+const ROUTES = [
+  [/^(game|hours)/, 'oyunlar'], [/^(movie|series)/, 'filmler'], [/^book/, 'kitaplar'], [/^(photo|mem)/, 'fotograflar'],
+  [/^shot/, 'anilar'], [/^page/, 'defter'], [/^letter/, 'notlar'], [/^cap/, 'kapsul'], [/^(todo|place|food|goals)/, 'yapilacaklar'],
+  [/^word/, 'sozluk'], [/^spin/, 'cark'], [/^draw/, 'bugun'], [/^(match|ten|fight)/, 'puanlar'],
+];
+/** Başarımın ilgili olduğu bölüm (zamana bağlı olanlar için null). */
+export const routeOf = (id) => ROUTES.find(([re]) => re.test(id))?.[1] || null;
+
 export async function evaluate() {
   const c = await context();
   return ACHIEVEMENTS.map(([id, emoji, title, desc, ok, prog]) => ({ id, emoji, title, desc, unlocked: !!ok(c), progress: prog(c) }));
 }
 
 /** Yeni açılan başarımları bulup duyurur; açılma tarihini saklar. */
+let celebrate = null;
+/** Yeni rozet kutlamasını uygulama kabuğu sağlar. */
+export const onUnlock = (fn) => { celebrate = fn; };
+
 export async function checkNew() {
   const list = await evaluate();
   const rec = (await db.get('meta', 'ach')) || { id: 'ach', at: {} };
@@ -98,7 +110,8 @@ export async function checkNew() {
   if (!fresh.length) return list;
   for (const a of fresh) rec.at[a.id] = today();
   await db.put('meta', rec);
-  if (fresh.length <= 2 && Object.keys(rec.at).length > fresh.length) fresh.forEach((a, i) => setTimeout(() => toast(`🏆 Yeni başarım: ${a.emoji} ${a.title}`), 400 + i * 2800));
+  // İlk açılışta toplu açılanları kutlamıyoruz; sonrasında yeni açılanları duyur.
+  if (fresh.length <= 3 && Object.keys(rec.at).length > fresh.length) celebrate?.(fresh);
   return list;
 }
 

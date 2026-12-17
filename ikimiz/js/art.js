@@ -163,7 +163,7 @@ export function burst(x, y, { count = 10, chars = ['♥'], spread = 90 } = {}) {
   }
 }
 
-/** Seviye atlama gibi büyük anlar için konfeti. */
+/** Yeni rozet gibi büyük anlar için konfeti. */
 export function confetti(n = 90) {
   const colors = ['#ef8fb7', '#ffd27a', '#9b7bc9', '#8fd3c1', '#ff9f6e', '#fff'];
   const box = document.createElement('div');

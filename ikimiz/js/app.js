@@ -7,7 +7,7 @@ import { logout } from './auth.js';
 import { db, bump } from './db.js';
 import { icon } from './icons.js';
 import { heroScene, campfire, pixelHeart, burst, confetti, duo } from './art.js';
-import { gameState } from './game.js';
+import { gameState, nextAchievements } from './game.js';
 import { renderHome } from './views/home.js';
 import { renderPhotos } from './views/photos.js';
 import { renderShots } from './views/shots.js';
@@ -21,7 +21,7 @@ import { renderJournal } from './views/journal.js';
 import { renderLetters } from './views/letters.js';
 import { renderCapsule } from './views/capsule.js';
 import { renderWords } from './views/words.js';
-import { renderAchievements, checkNew } from './views/achievements.js';
+import { renderAchievements, checkNew, onUnlock } from './views/achievements.js';
 import { renderRatings } from './views/ratings.js';
 
 const VIEWS = {
@@ -33,12 +33,6 @@ const VIEWS = {
 const route = () => location.hash.replace(/^#\/?/, '').split(/[/?]/)[0];
 let rendering = Promise.resolve();
 
-const XP_HINT = {
-  filmler: 'İzlenen her film +30 XP', oyunlar: 'Biten her oyun +60 XP', kitaplar: 'Biten her kitap +50 XP',
-  fotograflar: 'Her fotoğraf +10 XP', anilar: 'Her oyun anısı +8 XP', yapilacaklar: 'Yapılan her şey +25 XP',
-  defter: 'Her sayfa +15 XP', notlar: 'Her not +15 XP', kapsul: 'Mühürle +20 XP, aç +20 XP', sozluk: 'Her kelime +10 XP',
-  puanlar: 'Verilen her puan +5 XP', cark: 'Her çevirme +3 XP', bugun: 'Çekilen her kart +2 XP', basarimlar: 'Her rozet +50 XP',
-};
 let shown = null;
 async function doRender() {
   const key = route();
@@ -56,7 +50,8 @@ async function doRender() {
     const h = view.querySelector('.hand-title');
     if (h) {
       h.insertAdjacentHTML('beforebegin', `<span class="sec-badge" style="--c:${sec[1]}">${icon(sec[4])}</span>`);
-      if (XP_HINT[key]) h.insertAdjacentHTML('afterend', `<span class="xp-hint">${icon('sparkle')} ${XP_HINT[key]}</span>`);
+      if (key !== 'basarimlar') h.insertAdjacentHTML('afterend', `<a class="xp-hint ach-hint" href="#basarimlar" data-ach-hint="${key}" hidden></a>`);
+      fillHint();
     }
   }
   hydrateImages(view);
@@ -77,54 +72,44 @@ app.refresh = async () => {
   syncGame().catch(console.error);
 };
 
-// ---- Seviye, XP ve bildirimler ----
-let last = null;
-async function syncGame(first = false) {
+// ---- Başarımlar ve bildirimler ----
+async function syncGame() {
   const g = await gameState();
-  const pct = Math.round((g.into / g.need) * 100);
+  const got = g.unlocked.length, total = g.ach.length;
+  const next = nextAchievements(g.ach)[0];
   $('#level').innerHTML = `
-    <div class="lv-top"><span class="lv-badge">${g.level}</span><span><small>Seviye ${g.level}</small><b>${esc(g.title)}</b></span></div>
-    <div class="xp-bar"><i style="width:${pct}%"></i></div>
-    <div class="lv-foot"><span>${g.into} / ${g.need} XP</span><span class="lv-hearts">${icon('heart')} ${g.hearts}</span>${g.streak ? `<span class="lv-streak" title="Üst üste görev yapılan gün">${icon('flame')} ${g.streak}</span>` : ''}</div>`;
-  const rec = await db.get('meta', 'xp');
-  if (!first && last && g.xp > last.xp) {
-    floatXp(g.xp - last.xp);
-    if (g.level > last.level) levelUp(g);
-  } else if (first && rec && g.level > rec.level) {
-    levelUp(g);
-  }
-  if (!rec || rec.xp !== g.xp || rec.level !== g.level) await db.put('meta', { id: 'xp', xp: g.xp, level: g.level });
-  last = { xp: g.xp, level: g.level };
+    <a class="lv-top" href="#basarimlar"><span class="lv-badge">${icon('trophy')}</span><span><small>Başarımlarımız</small><b>${got} / ${total} rozet</b></span></a>
+    <div class="xp-bar"><i style="width:${Math.round((got / total) * 100)}%"></i></div>
+    <div class="lv-foot"><span>${next ? `Sıradaki: ${esc(next.title)} ${next.progress[0]}/${next.progress[1]}` : 'Hepsi açıldı!'}</span><span class="lv-hearts" title="Gönderilen kalpler">${icon('heart')} ${g.hearts}</span></div>`;
   app.game = g;
+  fillHint();
   await syncBell();
   return g;
 }
-app.syncGame = () => syncGame();
+app.syncGame = async () => { await checkNew().catch(() => {}); return syncGame(); };
 
-function floatXp(n) {
-  const lv = $('#level');
-  const r = lv.getBoundingClientRect();
-  const el = document.createElement('span');
-  el.className = 'xp-float';
-  el.textContent = `+${n} XP`;
-  const visible = r.width > 0 && r.right > 0 && getComputedStyle($('#sidebar')).visibility !== 'hidden' && r.left >= 0;
-  el.style.cssText = visible ? `left:${r.left + r.width / 2}px;top:${r.top + 24}px` : 'left:50%;top:90px';
-  document.body.append(el);
-  lv.classList.remove('pulse'); void lv.offsetWidth; lv.classList.add('pulse');
-  setTimeout(() => el.remove(), 1700);
+/** Bölüm başlığının altındaki "sıradaki rozet" etiketi. */
+function fillHint() {
+  const el = document.querySelector('[data-ach-hint]');
+  if (!el || !app.game) return;
+  const next = nextAchievements(app.game.ach, { route: el.dataset.achHint })[0];
+  el.hidden = !next;
+  if (next) el.innerHTML = `${icon('trophy')} Sıradaki rozet: <b>${esc(next.title)}</b> ${next.progress[0]}/${next.progress[1]}`;
 }
 
-function levelUp(g) {
+/** Yeni rozet açılınca kutlama kartı. */
+onUnlock((fresh) => {
   confetti();
   const d = document.createElement('div');
   d.className = 'levelup';
-  d.innerHTML = `<div class="levelup-card">${pixelHeart(54)}<small>Seviye atladınız!</small><span class="lu-num">${g.level}</span><b>${esc(g.title)}</b>
-    <button class="btn primary">Devam ♥</button></div>`;
+  d.innerHTML = `<div class="levelup-card"><span class="lu-medal">${fresh[0].emoji}</span><small>Yeni başarım açıldı!</small><b>${esc(fresh[0].title)}</b><p>${esc(fresh[0].desc)}</p>
+    ${fresh.length > 1 ? `<small class="lu-more">+${fresh.length - 1} rozet daha: ${fresh.slice(1).map((a) => esc(a.title)).join(', ')}</small>` : ''}
+    <button class="btn primary">Harika ♥</button></div>`;
   document.body.append(d);
   const close = () => d.remove();
   d.onclick = close;
   setTimeout(close, 6000);
-}
+});
 
 async function syncBell() {
   const [letters, capsules] = await Promise.all([db.list('letters'), db.list('capsules')]);
@@ -157,7 +142,7 @@ function setupPops() {
 function fillMe() {
   const dark = document.documentElement.dataset.theme === 'dark';
   $('#me-pop').innerHTML = `
-    <div class="pop-me">${avatar(session.user, 'lg')}<span><b>${esc(person(session.user).name)}</b><small>Faruk & Elif · ${app.game ? `Seviye ${app.game.level}` : ''}</small></span></div>
+    <div class="pop-me">${avatar(session.user, 'lg')}<span><b>${esc(person(session.user).name)}</b><small>Faruk & Elif${app.game ? ` · ${app.game.unlocked.length} rozet` : ''}</small></span></div>
     <button class="pop-item" id="pm-theme">${icon(dark ? 'sun' : 'moon')}<span><b>${dark ? 'Gündüz teması' : 'Gece teması'}</b></span></button>
     <button class="pop-item" id="pm-set">${icon('gear')}<span><b>Ayarlar</b><small>Şifre, yedek, örnek veriler</small></span></button>
     <button class="pop-item" id="pm-out">${icon('logout')}<span><b>Çıkış yap</b></span></button>`;
@@ -242,7 +227,7 @@ async function enter(fresh = false) {
   $('#me').innerHTML = `${avatar(p.id)}<span>${esc(p.name)}</span>${icon('down')}`;
   await render();
   await checkNew().catch(() => {});
-  await syncGame(true).catch(console.error);
+  await syncGame().catch(console.error);
   if (fresh) toast(`Hoş geldin ${p.name} ♥`);
 }
 
