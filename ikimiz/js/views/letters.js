@@ -28,9 +28,9 @@ export async function renderLetters(view) {
         <p class="muted">${unread ? `<b>${unread}</b> yeni notun var! 💌` : 'Yeni not yok.'} Küçük sürpriz mesajlar bırakın.</p>
         <button class="btn primary" id="write">${icon('pen')} ${esc(o.to)} not bırak</button></div>
     </div>
-    <h2 class="shelf-title">📬 Sana gelenler <span class="count">${inbox.length}</span></h2>
+    <h2 class="shelf-title">${icon('mail','st-ic')} Sana gelenler <span class="count">${inbox.length}</span></h2>
     <div class="envelopes">${inbox.map((l) => env(l, false)).join('') || `<p class="shelf-empty">Henüz ${esc(o.from)} not yok… belki bir ipucu verirsin 😉</p>`}</div>
-    <h2 class="shelf-title">📤 Gönderdiklerin <span class="count">${sent.length}</span></h2>
+    <h2 class="shelf-title">${icon('arrow','st-ic')} Gönderdiklerin <span class="count">${sent.length}</span></h2>
     <div class="envelopes">${sent.map((l) => env(l, true)).join('') || '<p class="shelf-empty">Henüz not bırakmadın.</p>'}</div>`;
 
   $('#write', view).onclick = () => openLetterForm();

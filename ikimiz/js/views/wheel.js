@@ -5,7 +5,7 @@ import { $, $$, esc, media, hydrateImages, toast, app } from '../ui.js';
 import { KINDS, colorOf, openItemCard, setStatus, SPINE_COLORS } from './library.js';
 import { icon } from '../icons.js';
 
-const SOURCES = [['movies', '🎬', 'Film / Dizi'], ['games', '🎮', 'Oyun'], ['books', '📚', 'Kitap']];
+const SOURCES = [['movies', 'film', 'Film / Dizi'], ['games', 'game', 'Oyun'], ['books', 'book', 'Kitap']];
 const st = { source: 'movies', genre: '', rot: 0 };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
@@ -38,14 +38,14 @@ export async function renderWheel(view) {
         <p class="muted">Karar veremediğinizde çark seçsin. Listelerinizden seçer.</p>
         <h3 class="mini-title">1 · Neyden seçelim?</h3>
         <div class="choice-row" id="src">
-          ${SOURCES.map(([k, e, l]) => `<button class="choice ${st.source === k ? 'active' : ''}" data-src="${k}" ${P[k].length ? '' : 'disabled'}>${e}<b>${l}</b><small>${P[k].length} seçenek</small></button>`).join('')}
-          <button class="choice dice ${st.source === 'random' ? 'active' : ''}" data-src="random">🎲<b>Sürpriz</b><small>o da rastgele</small></button>
+          ${SOURCES.map(([k, e, l]) => `<button class="choice ${st.source === k ? 'active' : ''}" data-src="${k}" ${P[k].length ? '' : 'disabled'}>${icon(e, 'choice-ic')}<b>${l}</b><small>${P[k].length} seçenek</small></button>`).join('')}
+          <button class="choice dice ${st.source === 'random' ? 'active' : ''}" data-src="random">${icon('dice', 'choice-ic')}<b>Sürpriz</b><small>o da rastgele</small></button>
         </div>
         <h3 class="mini-title">2 · Hangi tür?</h3>
         <div class="chips" id="genres">
           <button class="chip ${!st.genre ? 'active' : ''}" data-genre="">Fark etmez</button>
           ${genres.map((g) => `<button class="chip ${st.genre === g ? 'active' : ''}" data-genre="${esc(g)}">${esc(g)}</button>`).join('')}
-          <button class="chip dice ${st.genre === 'random' ? 'active' : ''}" data-genre="random">🎲 Rastgele tür</button>
+          <button class="chip dice ${st.genre === 'random' ? 'active' : ''}" data-genre="random">${icon('dice')} Rastgele tür</button>
         </div>
         <button class="btn primary big spin-btn" id="spin2">${icon('wheel')} Çarkı çevir!</button>
         <div id="result" class="wheel-result"></div>
@@ -76,13 +76,15 @@ function wheelSvg(items) {
   const segs = Array.from({ length: n }, (_, i) => {
     const it = items[i % items.length];
     const [x1, y1] = pt(i * seg, 96), [x2, y2] = pt((i + 1) * seg, 96);
-    const c = items.length === 1 && i ? SPINE_COLORS[3] : colorOf(it);
-    const label = it.title.length > 16 ? it.title.slice(0, 15) + '…' : it.title;
+    const WC = ['#8f6bb3', '#e0577d', '#f0a64f', '#4f9a8a', '#5b7fc4', '#c46a9e'];
+    const c = WC[i === n - 1 && n > 1 && i % WC.length === 0 ? 2 : i % WC.length];
+    const label = it.title.length > 13 ? it.title.slice(0, 12) + '…' : it.title;
+    const mid = i * seg + seg / 2, flip = mid > 0 && mid < 180 ? -90 : 90;
     return `<path d="M0 0 L${x1} ${y1} A96 96 0 0 1 ${x2} ${y2} Z" fill="${c}" stroke="#fff" stroke-width="1.5"/>
-      <text transform="rotate(${i * seg + seg / 2}) translate(0 -54) rotate(90)" text-anchor="middle" dominant-baseline="middle" font-size="${n > 8 ? 6.5 : 8}" font-weight="800" fill="#fff">${esc(label)}</text>`;
+      <text transform="rotate(${mid}) translate(0 -60) rotate(${flip})" text-anchor="middle" dominant-baseline="middle" font-size="${n > 8 ? 6.5 : 8}" font-weight="800" fill="#fff">${esc(label)}</text>`;
   }).join('');
   return `<svg viewBox="-100 -100 200 200" data-n="${n}" data-ids="${items.map((i) => i.id).join(',')}">
-    <circle r="99" fill="#fff8f0" stroke="#8f6bb3" stroke-width="5"/>${segs}
+    <circle r="97" fill="#fff8f0" stroke="#8f6bb3" stroke-width="5"/>${segs}
     ${Array.from({ length: n }, (_, i) => { const [x, y] = pt(i * seg, 97); return `<circle cx="${x}" cy="${y}" r="2.2" fill="#ffe9a8"/>`; }).join('')}
   </svg>`;
 }
@@ -139,7 +141,7 @@ async function spin(view, P) {
       <div class="win-img">${media({ imageId: winner.cover, url: winner.coverUrl, title: winner.title, id: winner.id })}</div>
       <div><small>${K.emoji} Çark konuştu${genre ? ` · ${esc(genre)}` : ''}</small><b>${esc(winner.title)}</b>
       <span class="muted small">${K.sub(winner).filter(Boolean).map(esc).join(' · ')}</span>
-      <div class="actions">${next ? `<button class="btn small primary" id="accept">${source === 'games' ? '🎮 Başlıyoruz!' : '📖 Okumaya başla'}</button>` : '<a class="btn small primary" href="#filmler">' + icon('film') + ' Filme git</a>'}
+      <div class="actions">${next ? `<button class="btn small primary" id="accept">${source === 'games' ? icon('game') + ' Başlıyoruz!' : icon('book') + ' Okumaya başla'}</button>` : '<a class="btn small primary" href="#filmler">' + icon('film') + ' Filme git</a>'}
       <button class="btn small ghost" id="detail">Detay</button></div></div></div>`;
     hydrateImages(result);
     confetti(result);

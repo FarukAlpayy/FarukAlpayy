@@ -46,11 +46,11 @@ export async function renderGames(view) {
     </div>
 
     <section class="shelf-block">
-      <h2 class="shelf-title">🗓️ Oynayacaklarımız <span class="count">${plan.length}</span></h2>
+      <h2 class="shelf-title">${icon('calendar','st-ic')} Oynayacaklarımız <span class="count">${plan.length}</span></h2>
       <div class="shelf carts" data-drop="list">${plan.map(cart).join('') || '<p class="shelf-empty">Oynamak istediğiniz oyunları ekleyin.</p>'}</div>
     </section>
     <section class="shelf-block trophy-block">
-      <h2 class="shelf-title">🏆 Bitirdiklerimiz <span class="count">${done.length}</span></h2>
+      <h2 class="shelf-title">${icon('trophy','st-ic')} Bitirdiklerimiz <span class="count">${done.length}</span></h2>
       <div class="shelf carts trophy" data-drop="done">${done.map(cart).join('') || '<p class="shelf-empty">Bitirdiğiniz oyunu buraya sürükleyin, kupası sizin!</p>'}</div>
     </section>`;
 

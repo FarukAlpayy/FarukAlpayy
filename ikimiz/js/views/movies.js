@@ -48,11 +48,11 @@ export async function renderMovies(view) {
     </div>
 
     <section class="shelf-block">
-      <h2 class="shelf-title">🍿 İzleyeceklerimiz <span class="count">${list.length}</span></h2>
+      <h2 class="shelf-title">${icon('film','st-ic')} İzleyeceklerimiz <span class="count">${list.length}</span></h2>
       <div class="shelf tapes" data-drop="list">${list.map(tape).join('') || '<p class="shelf-empty">Raf boş. İzlemek istediğiniz bir şey ekleyin.</p>'}</div>
     </section>
     <section class="shelf-block">
-      <h2 class="shelf-title">✅ İzlediklerimiz <span class="count">${watched.length}</span></h2>
+      <h2 class="shelf-title">${icon('check','st-ic')} İzlediklerimiz <span class="count">${watched.length}</span></h2>
       <div class="shelf tapes watched" data-drop="watched">${watched.map(tape).join('') || '<p class="shelf-empty">İzlediğiniz filmlerin biletlerini buraya sürükleyin.</p>'}</div>
     </section>`;
 

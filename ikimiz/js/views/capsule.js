@@ -46,10 +46,10 @@ export async function renderCapsule(view) {
         <p class="muted">Geleceğe mesaj bırakın. Tarihi gelene kadar kimse içini göremez, siz bile.</p>
         <button class="btn primary" id="new">${icon('lock')} Yeni kapsül mühürle</button></div>
     </div>
-    ${ready.length ? `<h2 class="shelf-title">✨ Açılmaya hazır <span class="count">${ready.length}</span></h2><div class="capsules">${ready.map(card).join('')}</div>` : ''}
-    <h2 class="shelf-title">🔒 Bekleyenler <span class="count">${locked.length}</span></h2>
+    ${ready.length ? `<h2 class="shelf-title">${icon('sparkle','st-ic')} Açılmaya hazır <span class="count">${ready.length}</span></h2><div class="capsules">${ready.map(card).join('')}</div>` : ''}
+    <h2 class="shelf-title">${icon('lock','st-ic')} Bekleyenler <span class="count">${locked.length}</span></h2>
     <div class="capsules">${locked.map(card).join('') || '<p class="shelf-empty">Bekleyen kapsül yok. 1. yıldönümünüze bir mesaj bırakmaya ne dersiniz?</p>'}</div>
-    ${opened.length ? `<h2 class="shelf-title">📜 Açılanlar <span class="count">${opened.length}</span></h2><div class="capsules">${opened.map(card).join('')}</div>` : ''}`;
+    ${opened.length ? `<h2 class="shelf-title">${icon('mail','st-ic')} Açılanlar <span class="count">${opened.length}</span></h2><div class="capsules">${opened.map(card).join('')}</div>` : ''}`;
 
   $('#new', view).onclick = openCapsuleForm;
   const byId = Object.fromEntries(caps.map((c) => [c.id, c]));

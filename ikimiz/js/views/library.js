@@ -125,7 +125,7 @@ export async function setStatus(kind, item, status) {
 export function filterBar(kind, items, f) {
   const genres = [...new Set(items.map((i) => i.genre).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'tr'));
   return `<div class="lib-filters">
-    <input type="search" class="search" placeholder="🔎 Ara…" value="${esc(f.q)}" data-f="q">
+    <input type="search" class="search" placeholder="Ara…" value="${esc(f.q)}" data-f="q">
     <div class="chips">
       <button class="chip ${!f.genre ? 'active' : ''}" data-genre="">Hepsi</button>
       ${genres.map((g) => `<button class="chip ${f.genre === g ? 'active' : ''}" data-genre="${esc(g)}">${esc(g)}</button>`).join('')}

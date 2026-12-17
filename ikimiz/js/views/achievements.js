@@ -109,7 +109,7 @@ export async function renderAchievements(view) {
   view.innerHTML = `
     <div class="board-head"><div><h1 class="hand-title">Başarımlarımız</h1>
       <p class="muted"><b>${got}</b> / ${list.length} rozet açıldı</p></div>
-      <div class="ach-meter"><i style="width:${Math.round((got / list.length) * 100)}%"></i></div>
+      <div class="ach-meter-wrap"><span class="ach-pct">%${Math.round((got / list.length) * 100)} tamamlandı</span><div class="ach-meter"><i style="width:${Math.round((got / list.length) * 100)}%"></i></div></div>
     </div>
     <div class="badges">
       ${list.sort((a, b) => b.unlocked - a.unlocked).map((a) => {

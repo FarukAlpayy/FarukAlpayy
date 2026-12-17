@@ -1,3 +1,4 @@
+import { icon } from '../icons.js';
 // Yapılacaklarımız: buzdolabına mıknatısla tutturulmuş dört liste.
 // Gidilecek yerler, denenecek yemekler, aktiviteler ve 2027 hedeflerimiz. Tik atınca "YAPTIK!" damgası basılır.
 import { db } from '../db.js';
@@ -30,7 +31,7 @@ export async function renderTodos(view) {
               <span class="todo-text">${esc(t.text)}${t.note ? `<small>${esc(t.note)}</small>` : ''}${t.done && t.doneAt ? `<small>✓ ${fmtDate(t.doneAt)}</small>` : ''}</span>
               ${t.done ? '<span class="stamp">YAPTIK!</span>' : ''}
             </li>`).join('') || `<li class="empty-li">Henüz bir şey yok</li>`}</ul>
-          <form class="quick-add" data-cat="${k}"><input name="t" placeholder="${esc(ph)}" autocomplete="off"><button class="icon-btn sm" aria-label="Ekle">+</button></form>
+          <form class="quick-add" data-cat="${k}"><input name="t" placeholder="${esc(ph)}" autocomplete="off"><button class="icon-btn sm" aria-label="Ekle">${icon('plus')}</button></form>
         </section>`;
       }).join('')}
     </div>`;

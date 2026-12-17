@@ -1,3 +1,4 @@
+import { icon } from '../icons.js';
 // Puanlarımız: podyum, sıralamalar, uyum oranımız, en tartışmalılar.
 import { db } from '../db.js';
 import { $$, esc, media, avgRating, fmtScore, hydrateImages, avatar } from '../ui.js';
@@ -31,7 +32,7 @@ export async function renderRatings(view) {
   view.innerHTML = `
     <div class="board-head"><div><h1 class="hand-title">Puanlarımız</h1>
       <p class="muted">Herkes kendi puanını verir, ortak puanımız ikimizin ortalaması.</p></div>
-      <div class="tabs">${[['all', 'Hepsi'], ['movies', '🎬 Film'], ['games', '🎮 Oyun'], ['books', '📚 Kitap']].map(([k, l]) => `<button class="tab ${tab === k ? 'active' : ''}" data-tab="${k}">${l}</button>`).join('')}</div>
+      <div class="tabs">${[['all', 'Hepsi'], ['movies', icon('film') + ' Film'], ['games', icon('game') + ' Oyun'], ['books', icon('book') + ' Kitap']].map(([k, l]) => `<button class="tab ${tab === k ? 'active' : ''}" data-tab="${k}">${l}</button>`).join('')}</div>
     </div>
     ${rated.length ? `
     <div class="podium">
@@ -45,11 +46,11 @@ export async function renderRatings(view) {
       ${PEOPLE.map((p) => `<div class="sstat" style="--c:${p.color}"><small>${avatar(p.id)} ${esc(p.name)} ortalaması</small><b>${avgOf(p) == null ? '–' : fmtScore(Math.round(avgOf(p) * 10) / 10)}</b><span>${rated.filter((i) => i.ratings?.[p.id]).length} puan verdi</span></div>`).join('')}
       <div class="sstat"><small>Daha cömert olan</small><b>${avgOf(A) == null || avgOf(B) == null ? '–' : avgOf(A) === avgOf(B) ? 'Berabere' : (avgOf(A) > avgOf(B) ? A : B).name}</b><span>puanları daha yüksek 😄</span></div>
     </div>
-    <h2 class="shelf-title">🏅 Sıralama</h2>
+    <h2 class="shelf-title">${icon('trophy','st-ic')} Sıralama</h2>
     <div class="ranks">${rated.map((i, n) => row(i, n + 1)).join('')}</div>
-    ${fights.length ? `<h2 class="shelf-title">🥊 En çok anlaşamadıklarımız</h2><div class="ranks">${fights.map((i, n) => row(i, n + 1)).join('')}</div>` : ''}`
+    ${fights.length ? `<h2 class="shelf-title">${icon('flame','st-ic')} En çok anlaşamadıklarımız</h2><div class="ranks">${fights.map((i, n) => row(i, n + 1)).join('')}</div>` : ''}`
     : '<div class="cork-empty"><span>⭐</span><p>Henüz puan verilmemiş. Bitirdiğiniz bir filme, oyuna ya da kitaba puan verin.</p></div>'}
-    ${pending.length ? `<h2 class="shelf-title">⏳ Puan bekleyenler <span class="count">${pending.length}</span></h2>
+    ${pending.length ? `<h2 class="shelf-title">${icon('hourglass','st-ic')} Puan bekleyenler <span class="count">${pending.length}</span></h2>
       <div class="chips">${pending.map((i) => `<button class="chip" data-k="${i._kind}" data-id="${i.id}">${KINDS[i._kind].emoji} ${esc(i.title)}</button>`).join('')}</div>` : ''}`;
 
   $$('[data-tab]', view).forEach((b) => (b.onclick = () => { tab = b.dataset.tab; renderRatings(view).then(() => hydrateImages(view)); }));

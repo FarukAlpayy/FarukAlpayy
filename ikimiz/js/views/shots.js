@@ -21,23 +21,23 @@ export async function renderShots(view) {
 
   view.innerHTML = `
     <div class="board-head">
-      <div><h1 class="hand-title">Anı Albümümüz</h1>
+      <div><h1 class="hand-title">Oyun Anılarımız</h1>
       <p class="muted">Oyunlardan yakaladığımız anlar, rastgele görseller, saçma ekran görüntüleri… Karta dokun, arkasını çevir.</p></div>
       <div class="actions">
         <button class="btn primary" id="add">+ Anı ekle</button>
-        ${shots.length ? `<button class="btn ghost" id="shuffle">${icon('dice')} Karıştır</button><button class="btn ghost" id="mode">${wall ? '📦 Kutu görünümü' : '🧱 Duvar görünümü'}</button>` : ''}
+        ${shots.length ? `<button class="btn ghost" id="shuffle">${icon('dice')} Karıştır</button><button class="btn ghost" id="mode">${wall ? icon('game') + ' Kutu görünümü' : icon('image') + ' Duvar görünümü'}</button>` : ''}
       </div>
     </div>
     ${shots.length ? `<div class="chips filter-row">
       <button class="chip ${!filter ? 'active' : ''}" data-f="">Hepsi <b>${shots.length}</b></button>
-      ${games.map((g) => `<button class="chip ${filter === g ? 'active' : ''}" data-f="${esc(g)}">🎮 ${esc(g)}</button>`).join('')}
+      ${games.map((g) => `<button class="chip ${filter === g ? 'active' : ''}" data-f="${esc(g)}">${icon('game')} ${esc(g)}</button>`).join('')}
       ${tags.map((t) => `<button class="chip ${filter === t ? 'active' : ''}" data-f="${esc(t)}">#${esc(t)}</button>`).join('')}
     </div>` : ''}
     <div class="shoebox ${wall ? 'wall' : ''}">
       ${list.map((s, i) => `
         <div class="flip" data-id="${s.id}" style="--r:${wall ? 0 : ((hash(s.id + seed) % 15) - 7)}deg;--dy:${wall ? 0 : (hash(s.id + 'y' + seed) % 30) - 15}px;--i:${i}">
           <div class="flip-inner">
-            <div class="flip-front">${media({ imageId: s.image, id: s.id })}${s.game ? `<span class="flip-game">🎮 ${esc(s.game)}</span>` : ''}</div>
+            <div class="flip-front">${media({ imageId: s.image, id: s.id })}${s.game ? `<span class="flip-game">${icon('game')} ${esc(s.game)}</span>` : ''}</div>
             <div class="flip-back">
               <b>${esc(s.title || s.game || 'Bir anı')}</b>
               ${s.note ? `<p>${esc(s.note)}</p>` : ''}

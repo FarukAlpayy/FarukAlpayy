@@ -147,7 +147,7 @@ p { margin: 0; }
 .side-art { margin-top: auto; padding-top: 1rem; cursor: pointer; }
 .side-art svg { width: 100%; height: auto; display: block; }
 .scrim { display: none; }
-@media (max-height: 940px) and (min-width: 981px) { .side-art { display: none; } }
+@media (max-height: 940px) and (min-width: 981px) { .side-art { display: none; } .side-nav a { padding: .34rem .8rem; } .nav-group { margin-top: .5rem; } .level-card { margin-top: .6rem; } }
 
 /* ============ Üst sahne ============ */
 .main { margin-left: var(--side-w); min-height: 100dvh; display: flex; flex-direction: column; }
@@ -1299,6 +1299,35 @@ dialog.modal.confirm { width: min(420px, calc(100vw - 1.5rem)); }
 .today-side { gap: .6rem; }
 .chip.active, .chip.on { background: var(--accent); border-color: var(--accent); color: #fff; }
 
+
+/* ---- Bölüm ince ayarları ---- */
+.shelf-title .st-ic { width: 26px; height: 26px; padding: 5px; border-radius: 9px; background: var(--accent-soft); color: var(--accent); flex: none; }
+.search { padding-left: 2.4rem !important; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239a8aa6' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") !important; background-repeat: no-repeat !important; background-position: .85rem center !important; background-size: 17px !important; }
+.tab .ic { width: 16px; height: 16px; vertical-align: -3px; }
+.tabs { flex-wrap: nowrap; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+.tab { white-space: nowrap; }
+.choice { color: var(--ink); }
+.choice .choice-ic { width: 30px; height: 30px; color: var(--accent); margin-bottom: .2rem; }
+.choice.active .choice-ic { color: var(--rose); }
+.chip .ic, .flip-game .ic { width: 14px; height: 14px; vertical-align: -2px; }
+.quick-add .icon-btn.sm { flex: none; width: 36px; height: 36px; border-radius: 11px; background: var(--accent); color: #fff; display: grid; place-items: center; }
+.quick-add .icon-btn.sm .ic { width: 18px; height: 18px; }
+.goal-bar { background: var(--bg2); }
+.goal-bar i { background: linear-gradient(90deg, #a283c6, var(--rose)); }
+.nb-spiral i { border-color: #b9a9c9; background: #e9def4; }
+/* podyum: madalya renkleri */
+.pod-step { border-radius: 14px 14px 0 0; box-shadow: inset 0 -6px 0 rgba(0, 0, 0, .08); }
+.pod.p1 .pod-step { background: linear-gradient(#ffd98a, #f0b44f); }
+.pod.p2 .pod-step { background: linear-gradient(#e3dcef, #bfb2d4); }
+.pod.p3 .pod-step { background: linear-gradient(#f4c3a3, #d9946a); }
+.pod-img { border: 4px solid #fff; }
+/* oyun anıları: satırlar arası nefes */
+.shoebox { gap: 2.4rem 1.4rem; padding-top: 2rem; }
+.shoebox.wall { gap: 1.2rem; }
+/* başarımlar: yüzde etiketi */
+.ach-meter-wrap { display: flex; flex-direction: column; align-items: flex-end; gap: .4rem; min-width: min(320px, 100%); }
+.ach-pct { font-weight: 900; font-size: .85rem; color: var(--accent); }
+
 @media (max-width: 1240px) {
   .home-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .row-top, .next, .memories, .quests { grid-column: 1 / -1; }
@@ -1320,6 +1349,10 @@ dialog.modal.confirm { width: min(420px, calc(100vw - 1.5rem)); }
   .polas { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 12px; }
 }
 @media (max-width: 640px) {
+  .score-stats { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: .6rem; }
+  .sstat b { font-size: 1.5rem; }
+  .tab { padding: .45rem .7rem; font-size: .88rem; }
+  .board-head .tabs { width: 100%; justify-content: space-between; }
   .home-grid { grid-template-columns: 1fr; gap: 14px; }
   .home-grid > * { grid-column: 1 / -1 !important; }
   .note-card { transform: rotate(.6deg); }

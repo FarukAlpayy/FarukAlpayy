@@ -41,9 +41,9 @@ export async function renderBooks(view) {
       </div>
     </div>
     <div class="bookcase">
-      <h2 class="shelf-title">🔖 Okuyacaklarımız <span class="count">${list.length}</span></h2>
+      <h2 class="shelf-title">${icon('pin','st-ic')} Okuyacaklarımız <span class="count">${list.length}</span></h2>
       <div class="shelf books" data-drop="list">${list.map(spine).join('') || '<p class="shelf-empty">Okumak istediğiniz kitapları ekleyin.</p>'}</div>
-      <h2 class="shelf-title">✅ Okuduklarımız <span class="count">${done.length}</span></h2>
+      <h2 class="shelf-title">${icon('check','st-ic')} Okuduklarımız <span class="count">${done.length}</span></h2>
       <div class="shelf books" data-drop="done">${done.map(spine).join('') || '<p class="shelf-empty">Bitirdiğiniz kitapları buraya dizin.</p>'}</div>
     </div>`;
 

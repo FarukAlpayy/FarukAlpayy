@@ -25,7 +25,7 @@ export async function renderWords(view) {
         ${w0 ? `<div class="wotd"><small>Günün kelimesi</small><b>${esc(w0.word)}</b><p>${esc(w0.meaning)}</p></div>` : ''}
       </div>
       <div class="dict-pages">
-        ${words.length ? `<input type="search" class="search" placeholder="🔎 Sözlükte ara…" value="${esc(q)}" id="q">
+        ${words.length ? `<input type="search" class="search" placeholder="Sözlükte ara…" value="${esc(q)}" id="q">
           <div class="letters">${Object.keys(groups).map((k) => `<a href="#sozluk" data-jump="${esc(k)}">${esc(k)}</a>`).join('')}</div>` : ''}
         ${Object.entries(groups).map(([k, ws]) => `
           <h2 class="dict-letter" id="harf-${esc(k)}">${esc(k)}</h2>
