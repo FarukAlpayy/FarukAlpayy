@@ -3,6 +3,7 @@ import { db } from '../db.js';
 import { $, $$, esc, openModal, field, input, textarea, select, toast, app, today, fmtDate, me, nameOf, daysBetween, dateFromTs } from '../ui.js';
 import { other, COUPLE } from '../config.js';
 import { confetti } from './wheel.js';
+import { icon } from '../icons.js';
 
 const addDays = (n) => dateFromTs(Date.now() + n * 864e5);
 const nextAnniv = () => {
@@ -43,7 +44,7 @@ export async function renderCapsule(view) {
       <div class="chest ${ready.length ? 'glow' : ''}"><span class="chest-lid"></span><span class="chest-body"><i class="lock">${ready.length ? '✨' : '🔒'}</i></span></div>
       <div><h1 class="hand-title">Zaman Kapsülümüz</h1>
         <p class="muted">Geleceğe mesaj bırakın. Tarihi gelene kadar kimse içini göremez, siz bile.</p>
-        <button class="btn primary" id="new">🔒 Yeni kapsül mühürle</button></div>
+        <button class="btn primary" id="new">${icon('lock')} Yeni kapsül mühürle</button></div>
     </div>
     ${ready.length ? `<h2 class="shelf-title">✨ Açılmaya hazır <span class="count">${ready.length}</span></h2><div class="capsules">${ready.map(card).join('')}</div>` : ''}
     <h2 class="shelf-title">🔒 Bekleyenler <span class="count">${locked.length}</span></h2>

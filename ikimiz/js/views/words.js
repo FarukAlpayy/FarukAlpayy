@@ -1,6 +1,7 @@
 // Bizim sözlüğümüz: aramızdaki özel kelimeler, lakaplar ve şakalar.
 import { db } from '../db.js';
 import { $, $$, esc, openModal, field, input, textarea, select, toast, app, today, fmtDate, me, whoOptions, whoLabel } from '../ui.js';
+import { icon } from '../icons.js';
 
 const TYPES = [['kelime', '🔤 Kelime'], ['lakap', '🐣 Lakap'], ['şaka', '😂 İç şaka'], ['söz', '💬 Bizim söz']];
 let q = '';
@@ -20,7 +21,7 @@ export async function renderWords(view) {
       <div class="dict-cover">
         <h1 class="hand-title">Bizim Sözlüğümüz</h1>
         <p class="muted">Faruk & Elif dilinden Türkçeye · ${words.length} madde</p>
-        <div class="actions"><button class="btn primary" id="add">+ Yeni kelime</button>${words.length > 1 ? '<button class="btn ghost" id="random">🎲 Rastgele kelime</button>' : ''}</div>
+        <div class="actions"><button class="btn primary" id="add">+ Yeni kelime</button>${words.length > 1 ? '<button class="btn ghost" id="random">' + icon('dice') + ' Rastgele kelime</button>' : ''}</div>
         ${w0 ? `<div class="wotd"><small>Günün kelimesi</small><b>${esc(w0.word)}</b><p>${esc(w0.meaning)}</p></div>` : ''}
       </div>
       <div class="dict-pages">

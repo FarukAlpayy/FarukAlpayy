@@ -4,6 +4,7 @@ import { db } from '../db.js';
 import { $, $$, esc, media, app, fmtDate, hydrateImages, byDateDesc } from '../ui.js';
 import { draggable } from '../drag.js';
 import { KINDS, colorOf, openItemForm, openItemCard, setStatus, filterBar, applyFilter, bindFilter, scoreBadge } from './library.js';
+import { icon } from '../icons.js';
 
 const f = { q: '', genre: '' };
 let onTv = null;
@@ -28,7 +29,7 @@ export async function renderMovies(view) {
               ? `<div class="tv-poster">${media({ imageId: tv.cover, url: tv.coverUrl, title: tv.title, id: tv.id })}</div>
                  <div class="tv-text"><small>ŞİMDİ OYNATILIYOR</small><b>${esc(tv.title)}</b>
                  <span>${KINDS.movies.sub(tv).filter(Boolean).map(esc).join(' · ')}</span>
-                 <div class="actions"><button class="btn small primary" id="tv-done">✅ İzledik</button><button class="btn small ghost" id="tv-card">Detay</button><button class="btn small ghost" id="tv-eject">⏏</button></div></div>`
+                 <div class="actions"><button class="btn small primary" id="tv-done">${icon('check')} İzledik</button><button class="btn small ghost" id="tv-card">Detay</button><button class="btn small ghost" id="tv-eject">⏏</button></div></div>`
               : `<div class="tv-static"><b>Bir bileti buraya sürükle</b><span>ya da bir bilete dokunup seç</span></div>`}
           </div>
           <div class="tv-knobs"><i></i><i></i></div>
@@ -40,7 +41,7 @@ export async function renderMovies(view) {
         <p class="muted">${all.filter((m) => m.status !== 'watched').length} izlenecek · ${all.filter((m) => m.status === 'watched').length} izlendi</p>
         <div class="actions">
           <button class="btn primary" id="add">+ Film ekle</button>
-          <a class="btn ghost" href="#cark">🎡 Çarkı çevir</a>
+          <a class="btn ghost" href="#cark">${icon('wheel')} Çarkı çevir</a>
         </div>
         ${filterBar('movies', all, f)}
       </div>

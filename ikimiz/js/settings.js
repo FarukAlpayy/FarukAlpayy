@@ -3,6 +3,7 @@ import { exportAll, importAll, clearAll } from './db.js';
 import { app, $, openModal, field, toast, today, askConfirm, avatar, esc, daysTogether, fmtDate } from './ui.js';
 import { session, logout, checkPassword, setPassword } from './auth.js';
 import { person, COUPLE } from './config.js';
+import { icon } from './icons.js';
 
 export function openSettings() {
   const p = person(session.user);
@@ -13,7 +14,7 @@ export function openSettings() {
     body: `
       <div class="settings-me">${avatar(p.id, 'lg')}<div><b>${esc(p.name)}</b><br>
         <small class="muted">Faruk & Elif · ${fmtDate(COUPLE.start)} · ${daysTogether()}. gün</small></div>
-        <button type="button" class="btn ghost small" id="logout">🚪 Çıkış yap</button></div>
+        <button type="button" class="btn ghost small" id="logout">${icon('logout')} Çıkış yap</button></div>
       <div class="settings-box">
         <h3>🔑 Şifremi değiştir</h3>
         <div class="form-grid">
@@ -35,8 +36,8 @@ export function openSettings() {
         <h3>🧪 Deneme</h3>
         <p class="muted small">Odayı dolu haliyle görmek için örnek veriler yükleyebilirsin. Hesaplar ve şifreler silinmez.</p>
         <div class="actions">
-          <button type="button" class="btn ghost small" id="demo">✨ Örnek verilerle doldur</button>
-          <button type="button" class="btn ghost small danger" id="wipe">🗑️ Tüm verileri sil</button>
+          <button type="button" class="btn ghost small" id="demo">${icon('sparkle')} Örnek verilerle doldur</button>
+          <button type="button" class="btn ghost small danger" id="wipe">${icon('trash')} Tüm verileri sil</button>
         </div>
       </div>`,
     onSubmit: async () => {},

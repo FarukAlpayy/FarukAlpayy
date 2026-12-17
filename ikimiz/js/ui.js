@@ -2,6 +2,7 @@
 import { imageUrl, saveImage, deleteImage, db } from './db.js';
 import { PEOPLE, person, COUPLE } from './config.js';
 import { session } from './auth.js';
+import { icon } from './icons.js';
 
 export const state = {};
 export const app = { refresh: async () => {} };
@@ -222,7 +223,7 @@ export function openModal({ title, body, submitLabel = 'Kaydet', onSubmit, onDel
     <header><h2>${esc(title)}</h2><button type="button" class="icon-btn" data-close aria-label="Kapat">✕</button></header>
     <div class="modal-body">${body}</div>
     <footer>
-      ${onDelete ? '<button type="button" class="btn ghost danger" data-delete>🗑️ Sil</button>' : ''}
+      ${onDelete ? '<button type="button" class="btn ghost danger" data-delete>' + icon('trash') + ' Sil</button>' : ''}
       <span class="spacer"></span>
       <button type="button" class="btn ghost" data-close>${onSubmit ? 'Vazgeç' : 'Kapat'}</button>
       ${onSubmit ? `<button type="submit" class="btn primary">${esc(submitLabel)}</button>` : ''}
@@ -320,7 +321,7 @@ export function openLightbox(items, start = 0) {
           ${it.title ? `<div class="lb-title">${esc(it.title)}</div>` : ''}
           ${it.meta ? `<div class="lb-meta">${it.meta}</div>` : ''}
           <div class="lb-foot">${items.length > 1 ? `<span>${i + 1} / ${items.length}</span>` : ''}
-          ${it.onEdit ? '<button class="btn small lb-edit">✏️ Düzenle</button>' : ''}</div>
+          ${it.onEdit ? '<button class="btn small lb-edit">' + icon('pen') + ' Düzenle</button>' : ''}</div>
         </figcaption>
       </figure>`;
   };

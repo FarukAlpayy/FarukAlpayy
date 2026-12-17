@@ -1,6 +1,7 @@
 // Anı albümümüz: oyunlardan ekran görüntüleri ve rastgele görseller. Bir ayakkabı kutusundan dökülen kartlar:
 // kartı çevir, arkasında notu var; "Karıştır" ile yeniden dök.
 import { db, deleteImage } from '../db.js';
+import { icon } from '../icons.js';
 import {
   $, $$, esc, media, openModal, field, input, textarea, datalist, dropzone, tagPicker, toast, app, fmtDate,
   dateFromTs, openLightbox, saveFiles, hydrateImages, me, nameOf, hash,
@@ -24,7 +25,7 @@ export async function renderShots(view) {
       <p class="muted">Oyunlardan yakaladığımız anlar, rastgele görseller, saçma ekran görüntüleri… Karta dokun, arkasını çevir.</p></div>
       <div class="actions">
         <button class="btn primary" id="add">+ Anı ekle</button>
-        ${shots.length ? `<button class="btn ghost" id="shuffle">🎲 Karıştır</button><button class="btn ghost" id="mode">${wall ? '📦 Kutu görünümü' : '🧱 Duvar görünümü'}</button>` : ''}
+        ${shots.length ? `<button class="btn ghost" id="shuffle">${icon('dice')} Karıştır</button><button class="btn ghost" id="mode">${wall ? '📦 Kutu görünümü' : '🧱 Duvar görünümü'}</button>` : ''}
       </div>
     </div>
     ${shots.length ? `<div class="chips filter-row">
@@ -42,7 +43,7 @@ export async function renderShots(view) {
               ${s.note ? `<p>${esc(s.note)}</p>` : ''}
               <small>${[fmtDate(s.date), s.by && nameOf(s.by)].filter(Boolean).map(esc).join(' · ')}</small>
               ${(s.tags || []).length ? `<span class="tags">${s.tags.map((t) => `<i>#${esc(t)}</i>`).join('')}</span>` : ''}
-              <span class="flip-actions"><button class="btn small" data-zoom>🔍 Büyüt</button><button class="btn small ghost" data-edit>✏️</button></span>
+              <span class="flip-actions"><button class="btn small" data-zoom>${icon('search')} Büyüt</button><button class="btn small ghost" data-edit>${icon('pen')} </button></span>
             </div>
           </div>
         </div>`).join('') || `<div class="cork-empty"><span>📦</span><p>Kutu henüz boş.<br>Oyunlardan ekran görüntülerinizi ve sevdiğiniz rastgele görselleri buraya atın.</p></div>`}

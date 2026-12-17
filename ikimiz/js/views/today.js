@@ -3,6 +3,7 @@ import { db, bump } from '../db.js';
 import { $, $$, esc, toast, today, me, app } from '../ui.js';
 import { ACTIVITIES, MODES } from '../activities.js';
 import { confetti } from './wheel.js';
+import { icon } from '../icons.js';
 
 const st = { mode: 'all', cat: '', seen: new Set(), current: null };
 const CAT_EMOJI = { 'Evde': '🏠', 'Dışarıda': '🌳', 'Mutfakta': '🍳', 'Romantik': '💕', 'Yaratıcı': '🎨', 'Oyun': '🎲', 'Görüntülü': '📹', 'Online oyun': '🕹️', 'Sürpriz': '🎁', 'Sohbet': '💬', 'Kendimiz için': '🌱' };
@@ -43,9 +44,9 @@ export async function renderToday(view) {
             <span class="act-mode">${c.modeLabel}</span>
           </div>
           <div class="actions center">
-            <button class="btn ghost" id="again">🔁 Başka kart</button>
-            <button class="btn ghost" id="later">📌 Yapılacaklara ekle</button>
-            <button class="btn primary" id="did">✅ Bunu yaptık!</button>
+            <button class="btn ghost" id="again">${icon('shuffle')} Başka kart</button>
+            <button class="btn ghost" id="later">${icon('pin')} Yapılacaklara ekle</button>
+            <button class="btn primary" id="did">${icon('check')} Bunu yaptık!</button>
           </div>` : '<p class="muted center-text">Desteye dokun, bir kart çek 👆</p>'}
         </div>
       </div>

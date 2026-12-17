@@ -5,6 +5,7 @@ import {
   saveFiles, hydrateImages, me, nameOf, askConfirm,
 } from '../ui.js';
 import { draggable } from '../drag.js';
+import { icon } from '../icons.js';
 
 const PINS = ['#e05d7b', '#3f7fe0', '#e2a93b', '#5f9a84', '#9b6bd3'];
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -19,8 +20,8 @@ export async function renderPhotos(view) {
       <div><h1 class="hand-title">Fotoğraf Albümümüz</h1>
       <p class="muted">${photos.length ? `${photos.length} fotoğraf · tut, sürükle, istediğin yere bırak. Dokununca hikâyesi açılır.` : 'Panoya ilk fotoğrafınızı asın.'}</p></div>
       <div class="actions">
-        <button class="btn primary" id="add">📷 Fotoğraf as</button>
-        ${photos.length > 1 ? '<button class="btn ghost" id="shuffle">🌀 Dağıt</button><button class="btn ghost" id="tidy">🗂️ Tarihe göre diz</button>' : ''}
+        <button class="btn primary" id="add">${icon('image')} Fotoğraf as</button>
+        ${photos.length > 1 ? '<button class="btn ghost" id="shuffle">' + icon('shuffle') + ' Dağıt</button><button class="btn ghost" id="tidy">' + icon('calendar') + ' Tarihe göre diz</button>' : ''}
       </div>
     </div>
     <div class="cork" id="cork">
@@ -113,7 +114,7 @@ async function openPhotoCard(p) {
       </div></div>`,
     onOpen: (dlg, close) => {
       const foot = $('footer', dlg);
-      foot.insertAdjacentHTML('afterbegin', '<button type="button" class="btn ghost danger" data-del>🗑️ Panodan kaldır</button><button type="button" class="btn ghost" data-edit>✏️ Düzenle</button>');
+      foot.insertAdjacentHTML('afterbegin', '<button type="button" class="btn ghost danger" data-del>' + icon('trash') + ' Panodan kaldır</button><button type="button" class="btn ghost" data-edit>' + icon('pen') + ' Düzenle</button>');
       $('[data-edit]', dlg).onclick = () => { close(); openPhotoForm(p); };
       $('[data-del]', dlg).onclick = async () => {
         if (!(await askConfirm('Bu fotoğraf panodan kaldırılsın mı?', 'Evet, kaldır'))) return;

@@ -23,8 +23,7 @@ export async function renderTodos(view) {
         const items = all.filter((t) => t.cat === k).sort((a, b) => (a.done - b.done) || (a.createdAt || '').localeCompare(b.createdAt || ''));
         const done = items.filter((t) => t.done).length;
         return `<section class="list-paper" style="--paper:${color};--r:${[-1.5, 1, -0.6, 1.4][i]}deg">
-          <span class="magnet">${e}</span>
-          <h2>${label}</h2>
+          <header class="lp-head"><span class="magnet">${e}</span><h2>${label}</h2><span class="lp-count">${done}/${items.length}</span></header>
           ${k === 'hedef' && items.length ? `<div class="goal-bar"><i style="width:${Math.round((done / items.length) * 100)}%"></i><span>%${Math.round((done / items.length) * 100)}</span></div>` : ''}
           <ul>${items.map((t) => `<li class="${t.done ? 'done' : ''}" data-id="${t.id}">
               <button class="check" aria-label="Yaptık">${t.done ? '✓' : ''}</button>

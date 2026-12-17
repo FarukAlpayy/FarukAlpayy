@@ -3,6 +3,7 @@
 import { db, bump } from '../db.js';
 import { $, $$, esc, media, hydrateImages, toast, app } from '../ui.js';
 import { KINDS, colorOf, openItemCard, setStatus, SPINE_COLORS } from './library.js';
+import { icon } from '../icons.js';
 
 const SOURCES = [['movies', '🎬', 'Film / Dizi'], ['games', '🎮', 'Oyun'], ['books', '📚', 'Kitap']];
 const st = { source: 'movies', genre: '', rot: 0 };
@@ -46,7 +47,7 @@ export async function renderWheel(view) {
           ${genres.map((g) => `<button class="chip ${st.genre === g ? 'active' : ''}" data-genre="${esc(g)}">${esc(g)}</button>`).join('')}
           <button class="chip dice ${st.genre === 'random' ? 'active' : ''}" data-genre="random">🎲 Rastgele tür</button>
         </div>
-        <button class="btn primary big spin-btn" id="spin2">🎡 Çarkı çevir!</button>
+        <button class="btn primary big spin-btn" id="spin2">${icon('wheel')} Çarkı çevir!</button>
         <div id="result" class="wheel-result"></div>
       </div>
     </div>`;
@@ -81,7 +82,7 @@ function wheelSvg(items) {
       <text transform="rotate(${i * seg + seg / 2}) translate(0 -54) rotate(90)" text-anchor="middle" dominant-baseline="middle" font-size="${n > 8 ? 6.5 : 8}" font-weight="800" fill="#fff">${esc(label)}</text>`;
   }).join('');
   return `<svg viewBox="-100 -100 200 200" data-n="${n}" data-ids="${items.map((i) => i.id).join(',')}">
-    <circle r="99" fill="#fff8f0" stroke="var(--wood, #a0714f)" stroke-width="4"/>${segs}
+    <circle r="99" fill="#fff8f0" stroke="#8f6bb3" stroke-width="5"/>${segs}
     ${Array.from({ length: n }, (_, i) => { const [x, y] = pt(i * seg, 97); return `<circle cx="${x}" cy="${y}" r="2.2" fill="#ffe9a8"/>`; }).join('')}
   </svg>`;
 }
@@ -138,7 +139,7 @@ async function spin(view, P) {
       <div class="win-img">${media({ imageId: winner.cover, url: winner.coverUrl, title: winner.title, id: winner.id })}</div>
       <div><small>${K.emoji} Çark konuştu${genre ? ` · ${esc(genre)}` : ''}</small><b>${esc(winner.title)}</b>
       <span class="muted small">${K.sub(winner).filter(Boolean).map(esc).join(' · ')}</span>
-      <div class="actions">${next ? `<button class="btn small primary" id="accept">${source === 'games' ? '🎮 Başlıyoruz!' : '📖 Okumaya başla'}</button>` : '<a class="btn small primary" href="#filmler">🎬 Filme git</a>'}
+      <div class="actions">${next ? `<button class="btn small primary" id="accept">${source === 'games' ? '🎮 Başlıyoruz!' : '📖 Okumaya başla'}</button>` : '<a class="btn small primary" href="#filmler">' + icon('film') + ' Filme git</a>'}
       <button class="btn small ghost" id="detail">Detay</button></div></div></div>`;
     hydrateImages(result);
     confetti(result);

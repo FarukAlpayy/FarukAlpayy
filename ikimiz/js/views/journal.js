@@ -1,6 +1,7 @@
 // Not defterimiz: ortak bir defter. Sayfalar çevrilir, her sayfayı ikinizden biri yazar.
 import { db } from '../db.js';
 import { $, esc, openModal, field, input, textarea, toast, app, today, fmtDate, me, nameOf, avatar } from '../ui.js';
+import { icon } from '../icons.js';
 
 const MOODS = ['😊', '🥰', '😂', '😴', '🤔', '😢', '🤩', '😌', '😤', '🥳'];
 let spread = null; // gösterilen sol sayfanın sırası
@@ -18,13 +19,13 @@ export async function renderJournal(view) {
         <p class="jtext">${esc(p.text)}</p>
         <footer>${avatar(p.by)} ${esc(nameOf(p.by))} yazdı <span class="jnum">${n}</span></footer>
       </article>`
-    : `<article class="jpage ${side} blank"><button class="btn ghost" data-new>✍️ ${pages.length ? 'Yeni sayfa yaz' : 'İlk sayfayı yaz'}</button><span class="jnum">${n}</span></article>`;
+    : `<article class="jpage ${side} blank"><button class="btn ghost" data-new>${icon('pen')} ${pages.length ? 'Yeni sayfa yaz' : 'İlk sayfayı yaz'}</button><span class="jnum">${n}</span></article>`;
 
   view.innerHTML = `
     <div class="board-head">
       <div><h1 class="hand-title">Not Defterimiz</h1>
       <p class="muted">Ortak günlüğümüz. ${pages.length} sayfa yazıldı.</p></div>
-      <div class="actions"><button class="btn primary" data-new>✍️ Yeni sayfa</button></div>
+      <div class="actions"><button class="btn primary" data-new>${icon('pen')} Yeni sayfa</button></div>
     </div>
     <div class="notebook">
       <button class="nb-nav prev" ${spread <= 0 ? 'disabled' : ''} aria-label="Önceki sayfalar">‹</button>

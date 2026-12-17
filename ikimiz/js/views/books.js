@@ -3,6 +3,7 @@ import { db } from '../db.js';
 import { $, $$, esc, hash, byDateDesc } from '../ui.js';
 import { draggable } from '../drag.js';
 import { colorOf, openItemForm, openItemCard, setStatus, filterBar, applyFilter, bindFilter, scoreBadge } from './library.js';
+import { icon } from '../icons.js';
 
 const f = { q: '', genre: '' };
 
@@ -35,7 +36,7 @@ export async function renderBooks(view) {
       <div class="scene-side">
         <h1 class="hand-title">Kitaplığımız</h1>
         <p class="muted">${done.length} kitap bitti${pages ? `, toplam <b>${pages.toLocaleString('tr-TR')}</b> sayfa` : ''} · ${list.length} kitap sırada</p>
-        <div class="actions"><button class="btn primary" id="add">+ Kitap ekle</button><a class="btn ghost" href="#cark">🎡 Ne okusak?</a></div>
+        <div class="actions"><button class="btn primary" id="add">+ Kitap ekle</button><a class="btn ghost" href="#cark">${icon('wheel')} Ne okusak?</a></div>
         ${filterBar('books', all, f)}
       </div>
     </div>

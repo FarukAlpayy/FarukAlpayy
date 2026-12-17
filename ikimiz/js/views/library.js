@@ -1,5 +1,6 @@
 // Film, oyun ve kitap kütüphaneleri için ortak parçalar: form, detay kartı, raf öğeleri.
 import { db, deleteImage } from '../db.js';
+import { icon } from '../icons.js';
 import {
   $, esc, media, openModal, field, input, select, textarea, datalist, imageField, applyImageField, toast, app,
   whoLabel, whoOptions, fmtDate, today, rateWidget, bindRate, ratingsHtml, avgRating, fmtScore, me, hash,
@@ -101,7 +102,7 @@ export function openItemCard(kind, item) {
       const edit = document.createElement('button');
       edit.type = 'button';
       edit.className = 'btn ghost';
-      edit.textContent = '✏️ Düzenle';
+      edit.innerHTML = `${icon('pen')} Düzenle`;
       edit.onclick = () => { close(); openItemForm(kind, item); };
       foot.prepend(edit);
     },

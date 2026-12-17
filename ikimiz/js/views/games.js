@@ -4,6 +4,7 @@ import { db } from '../db.js';
 import { $, $$, esc, media, hydrateImages, byDateDesc } from '../ui.js';
 import { draggable } from '../drag.js';
 import { colorOf, openItemForm, openItemCard, setStatus, filterBar, applyFilter, bindFilter, scoreBadge } from './library.js';
+import { icon } from '../icons.js';
 
 const f = { q: '', genre: '' };
 
@@ -39,7 +40,7 @@ export async function renderGames(view) {
         <h1 class="hand-title">Oyunlarımız</h1>
         <p class="muted">${playing.length ? `Şu an <b>${playing.map((g) => esc(g.title)).join(', ')}</b> oynuyoruz.` : 'Şu an oynadığımız bir oyun yok.'}
           ${hours ? ` Toplam <b>${hours}</b> saat birlikte oynadık.` : ''}</p>
-        <div class="actions"><button class="btn primary" id="add">+ Oyun ekle</button><a class="btn ghost" href="#cark">🎡 Ne oynasak?</a><a class="btn ghost" href="#anilar">📸 Oyun anları (${shots.length})</a></div>
+        <div class="actions"><button class="btn primary" id="add">+ Oyun ekle</button><a class="btn ghost" href="#cark">${icon('wheel')} Ne oynasak?</a><a class="btn ghost" href="#anilar">${icon('shot')} Oyun anları (${shots.length})</a></div>
         ${filterBar('games', all, f)}
       </div>
     </div>

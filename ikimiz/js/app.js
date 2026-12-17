@@ -33,6 +33,12 @@ const VIEWS = {
 const route = () => location.hash.replace(/^#\/?/, '').split(/[/?]/)[0];
 let rendering = Promise.resolve();
 
+const XP_HINT = {
+  filmler: 'İzlenen her film +30 XP', oyunlar: 'Biten her oyun +60 XP', kitaplar: 'Biten her kitap +50 XP',
+  fotograflar: 'Her fotoğraf +10 XP', anilar: 'Her oyun anısı +8 XP', yapilacaklar: 'Yapılan her şey +25 XP',
+  defter: 'Her sayfa +15 XP', notlar: 'Her not +15 XP', kapsul: 'Mühürle +20 XP, aç +20 XP', sozluk: 'Her kelime +10 XP',
+  puanlar: 'Verilen her puan +5 XP', cark: 'Her çevirme +3 XP', bugun: 'Çekilen her kart +2 XP', basarimlar: 'Her rozet +50 XP',
+};
 let shown = null;
 async function doRender() {
   const key = route();
@@ -46,6 +52,13 @@ async function doRender() {
   $('#hero-sub').innerHTML = sec ? `${icon(sec[4])} ${esc(sec[3])}` : 'İki kişilik küçük bir evren';
   view.style.setProperty('--tab', sec ? sec[1] : '#f5a3b5');
   await (VIEWS[key] || renderHome)(view);
+  if (sec) {
+    const h = view.querySelector('.hand-title');
+    if (h) {
+      h.insertAdjacentHTML('beforebegin', `<span class="sec-badge" style="--c:${sec[1]}">${icon(sec[4])}</span>`);
+      if (XP_HINT[key]) h.insertAdjacentHTML('afterend', `<span class="xp-hint">${icon('sparkle')} ${XP_HINT[key]}</span>`);
+    }
+  }
   hydrateImages(view);
   if (fresh) {
     scrollTo(0, 0);

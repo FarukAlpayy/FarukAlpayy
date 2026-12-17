@@ -1199,6 +1199,106 @@ dialog.modal.confirm { width: min(420px, calc(100vw - 1.5rem)); }
 /* =====================================================================
    MOBİL
    ===================================================================== */
+/* =====================================================================
+   BÖLÜMLER: yeni kart ve ikon dili
+   ===================================================================== */
+.btn .ic { width: 18px; height: 18px; flex: none; }
+.btn.small .ic { width: 16px; height: 16px; }
+.sec-badge {
+  display: inline-grid; place-items: center; width: 50px; height: 50px; margin-bottom: .55rem; border-radius: 16px;
+  background: color-mix(in srgb, var(--c) 32%, var(--card)); color: color-mix(in srgb, var(--c) 45%, #3a2c3f);
+  box-shadow: 0 6px 16px color-mix(in srgb, var(--c) 35%, transparent); animation: land .5s cubic-bezier(.2, 1.5, .4, 1);
+}
+[data-theme='dark'] .sec-badge { color: color-mix(in srgb, var(--c) 70%, #fff); background: color-mix(in srgb, var(--c) 22%, var(--card)); }
+.sec-badge .ic { width: 28px; height: 28px; }
+.dict-cover .sec-badge { background: rgba(255, 255, 255, .16); color: #fff; box-shadow: none; }
+.xp-hint { display: inline-flex; align-items: center; gap: .3rem; align-self: flex-start; width: max-content; margin: .15rem 0 .5rem; padding: .18rem .65rem; border-radius: 99px; background: #fff1cf; color: #a06d12; font-size: .78rem; font-weight: 800; }
+[data-theme='dark'] .xp-hint { background: #3e3420; color: #ffd27a; }
+.xp-hint .ic { width: 14px; height: 14px; }
+.dict-cover .xp-hint { background: rgba(255, 255, 255, .16); color: #ffe3a1; }
+
+/* Bölüm başlıkları kart olsun */
+.board-head { background: var(--card); border-radius: 22px; padding: 1.2rem 1.4rem; box-shadow: var(--shadow); align-items: center; }
+.board-head > div:first-child { display: flex; flex-direction: column; }
+.scene-side { background: var(--card); border-radius: 22px; padding: 1.3rem 1.4rem; box-shadow: var(--shadow); align-self: stretch; justify-content: center; }
+.scene { align-items: stretch; }
+.shelf-title { font-size: 1.2rem; }
+
+/* "Şu an" ekranları: oyun konsolu ekranı gibi */
+.tv, .console, .nightstand {
+  transform: none; width: 100%; padding: 16px 16px 50px; border-radius: 24px; color: #fff;
+  background: radial-gradient(circle at 20% 0%, #6d4f97, transparent 60%), linear-gradient(160deg, #3a2b4d, #2a1f3b);
+  box-shadow: 0 18px 40px rgba(42, 31, 59, .35), inset 0 0 0 1px rgba(255, 255, 255, .08);
+}
+.console { transform: none; }
+.tv::before, .console::before, .nightstand::before {
+  width: auto; height: auto; left: 18px; top: 14px; transform: none; background: none;
+  content: '● ● ●'; font-size: .55rem; letter-spacing: .3em; color: rgba(255, 255, 255, .35);
+}
+.tv::after, .console::after, .nightstand::after { font-family: var(--sans); font-size: .9rem; font-weight: 800; bottom: 16px; color: #ffd9e6; }
+.tv-screen, .console-slots, .nightstand-empty {
+  margin-top: 16px; border-radius: 16px; color: #fff;
+  background: rgba(255, 255, 255, .05); border: 2px dashed rgba(255, 255, 255, .18);
+}
+.tv-screen.on { background: rgba(255, 255, 255, .08); border-style: solid; border-color: rgba(255, 255, 255, .12); }
+.tv.drop-over .tv-screen, .console.drop-over .console-slots, .nightstand.drop-over { border-color: #ffd27a; background: rgba(255, 210, 122, .12); }
+.tv-text small { color: #ffd27a; }
+.tv-text b { font-family: var(--sans); font-weight: 900; font-size: clamp(1.5rem, 3vw, 2rem); }
+.tv-text > span { color: rgba(255, 255, 255, .7); }
+.tv-text .btn.ghost { background: rgba(255, 255, 255, .12); border-color: rgba(255, 255, 255, .2); color: #fff; }
+.tv-static, .console-empty, .nightstand-empty { color: rgba(255, 255, 255, .8); font-family: var(--sans); }
+.tv-static b, .console-empty, .nightstand-empty { font-size: 1.15rem; font-weight: 800; }
+.tv-static b::before { content: '▶ '; color: #ffd27a; }
+.nightstand { padding-top: 2rem; }
+.nightstand-empty { margin-top: 0; }
+
+/* Raflar: kart */
+.shelf { background: var(--card); border: 0; border-radius: 22px; box-shadow: var(--shadow); }
+.shelf.drop-over { background: var(--accent-soft); box-shadow: inset 0 0 0 3px var(--accent); }
+.trophy-block .shelf { background: linear-gradient(160deg, var(--card), color-mix(in srgb, #ffd27a 22%, var(--card))); }
+.shelf.books { background: var(--card); border-radius: 22px; border-bottom: 0; box-shadow: var(--shadow); padding: 1rem 1rem 0; min-height: 180px;
+  background-image: linear-gradient(transparent calc(100% - 12px), color-mix(in srgb, var(--accent) 30%, var(--card)) calc(100% - 12px)); }
+.shelf.books.drop-over { box-shadow: inset 0 0 0 3px var(--accent); }
+
+/* Fotoğraf panosu */
+.cork { border: 0; border-radius: 24px; box-shadow: var(--shadow);
+  background: linear-gradient(var(--line) 1px, transparent 1px) 0 0 / 32px 32px, linear-gradient(90deg, var(--line) 1px, transparent 1px) 0 0 / 32px 32px, var(--card); }
+[data-theme='dark'] .cork { background-color: var(--card); }
+
+/* Yapılacaklar: renkli başlıklı kartlar */
+.list-paper {
+  transform: none; border-radius: 22px; padding: 0 1.1rem 1rem; color: var(--ink); overflow: hidden;
+  background: var(--card); box-shadow: var(--shadow); border-top: 0;
+}
+.list-paper:hover { transform: translateY(-3px); }
+.lp-head { display: flex; align-items: center; gap: .6rem; margin: 0 -1.1rem .8rem; padding: .85rem 1.1rem; background: color-mix(in srgb, var(--paper) 55%, var(--card)); }
+[data-theme='dark'] .lp-head { background: color-mix(in srgb, var(--paper) 22%, var(--card)); }
+.list-paper .magnet { position: static; transform: none; width: 38px; height: 38px; flex: none; border-radius: 12px; box-shadow: none; font-size: 1.2rem; background: var(--card); }
+.list-paper h2 { font-family: var(--sans); font-weight: 900; font-size: 1.12rem; text-align: left; margin: 0; flex: 1; }
+.lp-count { font-size: .8rem; font-weight: 800; color: var(--muted); background: var(--card); padding: .1rem .55rem; border-radius: 99px; }
+.list-paper li { border-radius: 12px; padding: .4rem .5rem; margin: 0 -.5rem; }
+.list-paper li:hover { background: var(--bg); }
+.list-paper .check { border-color: color-mix(in srgb, var(--muted) 70%, transparent); border-radius: 8px; }
+.list-paper .check:hover { background: var(--accent-soft); border-color: var(--accent); }
+.list-paper li.done .check { background: var(--accent); border-color: var(--accent); color: #fff; }
+.list-paper li.done .todo-text { color: var(--muted); }
+.list-paper .todo-text { font-family: var(--sans); font-size: .98rem; }
+.list-paper input { background: var(--bg); }
+
+/* Defter, posta kutusu, sözlük, çark */
+.nb-spread { background: linear-gradient(160deg, #8f6bb3, #6d4f97); }
+.mb-body { background: linear-gradient(160deg, #a283c6, #8f6bb3); }
+.dict-cover { background: linear-gradient(170deg, #8f6bb3, #5e437e); border-right-color: #4a3466; }
+.dict-cover .hand-title { color: #fff; }
+.dict-cover .muted { color: #e6dbf2; }
+.wheel-hub { background: linear-gradient(135deg, #a283c6, #8f6bb3); }
+.wheel-pointer { border-top-color: #3a2b4d; }
+.today-side, .wheel-controls, .mail-head, .capsule-head { background: var(--card); border-radius: 22px; padding: 1.3rem 1.4rem; box-shadow: var(--shadow); }
+.mail-head, .capsule-head { align-items: center; margin-bottom: 1rem; }
+.today-side .sec-badge, .wheel-controls .sec-badge { align-self: flex-start; }
+.today-side { gap: .6rem; }
+.chip.active, .chip.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+
 @media (max-width: 1240px) {
   .home-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .row-top, .next, .memories, .quests { grid-column: 1 / -1; }

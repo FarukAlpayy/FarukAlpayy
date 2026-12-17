@@ -3,6 +3,7 @@ import { db } from '../db.js';
 import { $, $$, esc, openModal, field, textarea, toast, app, fmtDate, me, nameOf, askConfirm } from '../ui.js';
 import { other, person } from '../config.js';
 import { confetti } from './wheel.js';
+import { icon } from '../icons.js';
 
 const PAPERS = [['#fff7e8', 'Krem'], ['#ffe4ec', 'Pembe'], ['#e4f1ff', 'Mavi'], ['#eafbe7', 'Yeşil'], ['#f3e8ff', 'Lila']];
 const STICKERS = ['💌', '🌹', '🧸', '☕', '🌙', '⭐', '🍓', '🐱', '🎮', '🍿', '🌻', '💋'];
@@ -25,7 +26,7 @@ export async function renderLetters(view) {
       <div class="mailbox ${unread ? 'has-mail' : ''}"><span class="mb-flag"></span><span class="mb-body"><b>${unread || ''}</b></span><span class="mb-post"></span></div>
       <div><h1 class="hand-title">Birbirimize Notlar</h1>
         <p class="muted">${unread ? `<b>${unread}</b> yeni notun var! 💌` : 'Yeni not yok.'} Küçük sürpriz mesajlar bırakın.</p>
-        <button class="btn primary" id="write">✍️ ${esc(o.to)} not bırak</button></div>
+        <button class="btn primary" id="write">${icon('pen')} ${esc(o.to)} not bırak</button></div>
     </div>
     <h2 class="shelf-title">📬 Sana gelenler <span class="count">${inbox.length}</span></h2>
     <div class="envelopes">${inbox.map((l) => env(l, false)).join('') || `<p class="shelf-empty">Henüz ${esc(o.from)} not yok… belki bir ipucu verirsin 😉</p>`}</div>
@@ -55,7 +56,7 @@ function openLetter(l, first) {
     onOpen: (dlg, close) => {
       if (first) confetti($('.letter', dlg));
       if (l.from === me()) {
-        $('footer', dlg).insertAdjacentHTML('afterbegin', '<button type="button" class="btn ghost danger" data-del>🗑️ Geri al</button>');
+        $('footer', dlg).insertAdjacentHTML('afterbegin', '<button type="button" class="btn ghost danger" data-del>' + icon('trash') + ' Geri al</button>');
         $('[data-del]', dlg).onclick = async () => {
           if (!(await askConfirm('Bu not silinsin mi?'))) return;
           await db.remove('letters', l.id); close(); app.refresh();
