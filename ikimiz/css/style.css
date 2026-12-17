@@ -115,7 +115,7 @@ p { margin: 0; }
 .logo:hover .pixel-heart { animation: beat .8s; }
 @keyframes beat { 30% { transform: scale(1.18); } 60% { transform: scale(.95); } }
 
-.level-card { margin: .9rem 0 .4rem; padding: .8rem .85rem .7rem; border-radius: 16px; background: rgba(255, 255, 255, .07); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .06); }
+.level-card { margin: .8rem 0 .2rem; padding: .8rem .85rem .7rem; border-radius: 16px; background: rgba(255, 255, 255, .07); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .06); }
 .level-card:empty { display: none; }
 .level-card.pulse { animation: lvpulse 1s; }
 @keyframes lvpulse { 30% { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .06), 0 0 0 4px rgba(255, 210, 122, .35); } }
@@ -135,9 +135,9 @@ p { margin: 0; }
 .lv-streak { color: #ffbf6e; }
 
 .side-nav { display: flex; flex-direction: column; gap: 2px; }
-.nav-group { margin: .85rem .8rem .25rem; font-size: .72rem; font-weight: 800; color: var(--side-muted); }
+.nav-group { margin: .7rem .8rem .15rem; font-size: .72rem; font-weight: 800; color: var(--side-muted); }
 .side-nav a {
-  display: flex; align-items: center; gap: .75rem; padding: .5rem .8rem; border-radius: 13px;
+  display: flex; align-items: center; gap: .75rem; padding: .42rem .8rem; border-radius: 12px;
   font-weight: 700; font-size: .92rem; color: var(--side-ink); transition: background .15s, transform .15s;
 }
 .side-nav a .ic { width: 21px; height: 21px; flex: none; opacity: .9; }
@@ -147,6 +147,7 @@ p { margin: 0; }
 .side-art { margin-top: auto; padding-top: 1rem; cursor: pointer; }
 .side-art svg { width: 100%; height: auto; display: block; }
 .scrim { display: none; }
+@media (max-height: 940px) and (min-width: 981px) { .side-art { display: none; } }
 
 /* ============ Üst sahne ============ */
 .main { margin-left: var(--side-w); min-height: 100dvh; display: flex; flex-direction: column; }
@@ -154,15 +155,18 @@ p { margin: 0; }
 body:not([data-page='kapak']) .hero { height: 168px; }
 .hero-scene { position: absolute; inset: 0; }
 .hero-art { position: absolute; left: 0; bottom: 0; width: 100%; height: 100%; display: block; }
-body:not([data-page='kapak']) .hero-art { height: 260px; bottom: auto; top: -48px; }
+body:not([data-page='kapak']) .hero-art { height: 280px; bottom: auto; top: -118px; }
 .hero-title { position: absolute; left: 50%; top: 40%; transform: translate(-50%, -50%); text-align: center; pointer-events: none; width: max-content; max-width: 70%; }
-body:not([data-page='kapak']) .hero-title { top: 38%; }
+body:not([data-page='kapak']) .hero-title { top: 44%; }
 .hero-title h1 { font-family: var(--script); font-weight: 400; font-size: clamp(2.1rem, 4.4vw, 3.6rem); line-height: 1.1; text-shadow: 0 3px 18px rgba(40, 15, 60, .55); }
 .hero-title h1 span { color: #ffd9e6; }
 .hero-title .hh { font-style: normal; font-family: var(--sans); font-size: .7em; color: #ffd9e6; }
 .hero-title p { margin-top: .3rem; font-weight: 800; font-size: .95rem; opacity: .92; display: flex; align-items: center; justify-content: center; gap: .7rem; text-shadow: 0 2px 10px rgba(40, 15, 60, .6); }
 .hero-title p::before, .hero-title p::after { content: ''; width: 34px; height: 1.5px; background: currentColor; opacity: .7; }
-body:not([data-page='kapak']) .hero-title p { display: none; }
+body:not([data-page='kapak']) .hero-title h1 { font-size: clamp(1.8rem, 3vw, 2.5rem); }
+.hero-title p .ic { width: 18px; height: 18px; }
+body:not([data-page='kapak']) .hero-title p::before, body:not([data-page='kapak']) .hero-title p::after { display: none; }
+body:not([data-page='kapak']) .hero-title p { display: inline-flex; gap: .4rem; margin-top: .4rem; padding: .25rem .8rem; border-radius: 99px; background: rgba(28, 18, 48, .42); font-size: .85rem; }
 .hero-actions { position: absolute; top: 16px; right: 20px; display: flex; gap: .55rem; z-index: 5; }
 .hero-btn, .me-chip {
   height: 46px; border: 0; color: #fff; border-radius: 999px; background: rgba(28, 18, 48, .45);
@@ -244,7 +248,9 @@ body.logged-out .sidebar, body.logged-out .main { display: none; }
 .link-btn { border: 0; background: none; color: var(--accent); font-weight: 800; display: inline-flex; align-items: center; gap: .35rem; padding: .3rem 0; }
 .link-btn .ic { width: 18px; height: 18px; }
 
-.row-top { grid-column: 1 / 3; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 14px; }
+.row-top { grid-column: 1 / 3; display: flex; flex-wrap: wrap; gap: 14px; }
+.row-top > .welcome { flex: 1 1 430px; }
+.row-top > .stats { flex: 1 1 380px; }
 .welcome {
   position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 150px; align-items: center; gap: .4rem; overflow: hidden;
   background: linear-gradient(115deg, var(--card) 35%, color-mix(in srgb, var(--rose-soft) 80%, var(--card)));
@@ -1210,7 +1216,6 @@ dialog.modal.confirm { width: min(420px, calc(100vw - 1.5rem)); }
   body:not([data-page='kapak']) .hero { height: 140px; }
 }
 @media (max-width: 760px) {
-  .row-top { grid-template-columns: 1fr; }
   .adv-row { grid-template-columns: 1fr; }
   .polas { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 12px; }
 }
@@ -1230,6 +1235,7 @@ dialog.modal.confirm { width: min(420px, calc(100vw - 1.5rem)); }
   .hero-btn { width: 42px; }
   .me-chip > span:not(.avatar), .me-chip > .ic { display: none; }
   .hero-art { width: max(100%, 980px); left: min(0px, calc(50vw - 330px)); }
+  body:not([data-page='kapak']) .hero-art { left: auto; right: min(0px, calc(50vw - 330px)); }
   .me-chip { padding: 0 4px; }
   .content { margin-top: -24px; border-radius: 24px 24px 0 0; }
   .welcome { grid-template-columns: minmax(0, 1fr) 112px; padding: 1rem; }

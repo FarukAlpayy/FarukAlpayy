@@ -43,6 +43,7 @@ async function doRender() {
   document.title = sec ? `${sec[2]} · Faruk & Elif` : 'Faruk & Elif ♥';
   view.dataset.page = VIEWS[key] ? key : 'kapak';
   document.body.dataset.page = view.dataset.page;
+  $('#hero-sub').innerHTML = sec ? `${icon(sec[4])} ${esc(sec[3])}` : 'İki kişilik küçük bir evren';
   view.style.setProperty('--tab', sec ? sec[1] : '#f5a3b5');
   await (VIEWS[key] || renderHome)(view);
   hydrateImages(view);
