@@ -942,6 +942,7 @@ li.stamping .stamp { animation: stamp .45s cubic-bezier(.2, 1.6, .4, 1); }
 .dict-pages .letters { display: flex; flex-wrap: wrap; gap: .25rem; margin: .8rem 0 .4rem; }
 .dict-pages .letters a { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 8px; background: #f3e3cf; font-weight: 900; font-size: .85rem; color: #8f2c38; }
 .dict-letter { font-family: var(--hand); font-size: 2.6rem; color: #b23a48; border-bottom: 2px solid #ecd9c3; margin: 1rem 0 .4rem; }
+[data-theme="dark"] .dict-letter { border-bottom-color: rgba(255, 255, 255, .12); }
 .entry { padding: .55rem .4rem; border-radius: 10px; cursor: pointer; transition: background .15s; }
 .entry:hover { background: color-mix(in srgb, #b23a48 8%, transparent); }
 .entry-word { font-size: 1.2rem; font-weight: 900; }
@@ -1327,6 +1328,34 @@ dialog.modal.confirm { width: min(420px, calc(100vw - 1.5rem)); }
 /* başarımlar: yüzde etiketi */
 .ach-meter-wrap { display: flex; flex-direction: column; align-items: flex-end; gap: .4rem; min-width: min(320px, 100%); }
 .ach-pct { font-weight: 900; font-size: .85rem; color: var(--accent); }
+
+
+/* ---- Karanlık tema düzeltmeleri ---- */
+[data-theme='dark'] .trophy-block .shelf { background: linear-gradient(160deg, var(--card), color-mix(in srgb, #ffd27a 9%, var(--card))); }
+[data-theme='dark'] .dict-pages { background: var(--card); }
+[data-theme='dark'] .dict-pages .letters a { background: var(--accent-soft); color: var(--ink); }
+[data-theme='dark'] .dict-letter { color: #f39ab8; }
+.jpage .btn.ghost, [data-theme='dark'] .jpage .btn.ghost { background: #fff; color: #3a2c3f; border-color: #e2d6ea; }
+[data-theme='dark'] .quick-add input { background: var(--bg) !important; border-color: rgba(255, 255, 255, .08) !important; color: var(--ink) !important; }
+[data-theme='dark'] .goal-bar { background: rgba(255, 255, 255, .07); }
+
+/* ---- Boş alanlar ---- */
+.console { display: flex; flex-direction: column; }
+.console .console-slots { flex: 1; align-items: center; padding-bottom: 1rem; }
+.shelf-add {
+  flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .3rem;
+  width: 128px; min-height: 150px; border-radius: 12px; border: 2px dashed color-mix(in srgb, var(--accent) 40%, transparent);
+  background: color-mix(in srgb, var(--accent) 6%, transparent); color: var(--accent); font-weight: 800; font-size: .85rem; transition: .18s;
+}
+.shelf-add .ic { width: 24px; height: 24px; }
+.shelf-add:hover { background: var(--accent-soft); border-color: var(--accent); transform: translateY(-3px); }
+.shelf.tapes .shelf-add { width: 186px; min-height: 92px; flex-direction: row; }
+.shelf.books .shelf-add { width: 52px; min-height: 0; height: 170px; align-self: flex-end; margin-bottom: 12px; border-radius: 6px; }
+.shelf.books .shelf-add span { writing-mode: vertical-rl; transform: rotate(180deg); }
+.deck-area { align-self: stretch; justify-content: center; min-height: 420px; padding: 2rem; border-radius: 22px;
+  background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 70%), repeating-linear-gradient(45deg, transparent 0 14px, color-mix(in srgb, var(--accent) 5%, transparent) 14px 15px);
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--accent) 14%, transparent); }
+.deck { width: 240px; height: 168px; }
 
 @media (max-width: 1240px) {
   .home-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }

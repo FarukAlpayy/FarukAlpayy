@@ -49,7 +49,7 @@ export async function renderMovies(view) {
 
     <section class="shelf-block">
       <h2 class="shelf-title">${icon('film','st-ic')} İzleyeceklerimiz <span class="count">${list.length}</span></h2>
-      <div class="shelf tapes" data-drop="list">${list.map(tape).join('') || '<p class="shelf-empty">Raf boş. İzlemek istediğiniz bir şey ekleyin.</p>'}</div>
+      <div class="shelf tapes" data-drop="list">${list.map(tape).join('') || '<p class="shelf-empty">Raf boş. İzlemek istediğiniz bir şey ekleyin.</p>'}${list.length ? `<button class="shelf-add" data-shelf-add>${icon('plus')}<span>Film ekle</span></button>` : ''}</div>
     </section>
     <section class="shelf-block">
       <h2 class="shelf-title">${icon('check','st-ic')} İzlediklerimiz <span class="count">${watched.length}</span></h2>
@@ -58,6 +58,7 @@ export async function renderMovies(view) {
 
   bindFilter(view, f);
   $('#add', view).onclick = () => openItemForm('movies');
+  $('[data-shelf-add]', view)?.addEventListener('click', () => openItemForm('movies'));
   const byId = Object.fromEntries(all.map((m) => [m.id, m]));
   if (tv) {
     $('#tv-done', view).onclick = () => { onTv = null; setStatus('movies', tv, 'watched'); };

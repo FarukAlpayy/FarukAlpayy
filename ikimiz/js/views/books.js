@@ -42,13 +42,14 @@ export async function renderBooks(view) {
     </div>
     <div class="bookcase">
       <h2 class="shelf-title">${icon('pin','st-ic')} Okuyacaklarımız <span class="count">${list.length}</span></h2>
-      <div class="shelf books" data-drop="list">${list.map(spine).join('') || '<p class="shelf-empty">Okumak istediğiniz kitapları ekleyin.</p>'}</div>
+      <div class="shelf books" data-drop="list">${list.map(spine).join('') || '<p class="shelf-empty">Okumak istediğiniz kitapları ekleyin.</p>'}${list.length ? `<button class="shelf-add" data-shelf-add>${icon('plus')}<span>Kitap ekle</span></button>` : ''}</div>
       <h2 class="shelf-title">${icon('check','st-ic')} Okuduklarımız <span class="count">${done.length}</span></h2>
       <div class="shelf books" data-drop="done">${done.map(spine).join('') || '<p class="shelf-empty">Bitirdiğiniz kitapları buraya dizin.</p>'}</div>
     </div>`;
 
   bindFilter(view, f);
   $('#add', view).onclick = () => openItemForm('books');
+  $('[data-shelf-add]', view)?.addEventListener('click', () => openItemForm('books'));
   const byId = Object.fromEntries(all.map((b) => [b.id, b]));
   for (const el of $$('.book', view)) {
     const b = byId[el.dataset.id];

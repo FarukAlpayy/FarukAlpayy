@@ -47,7 +47,7 @@ export async function renderGames(view) {
 
     <section class="shelf-block">
       <h2 class="shelf-title">${icon('calendar','st-ic')} Oynayacaklarımız <span class="count">${plan.length}</span></h2>
-      <div class="shelf carts" data-drop="list">${plan.map(cart).join('') || '<p class="shelf-empty">Oynamak istediğiniz oyunları ekleyin.</p>'}</div>
+      <div class="shelf carts" data-drop="list">${plan.map(cart).join('') || '<p class="shelf-empty">Oynamak istediğiniz oyunları ekleyin.</p>'}${plan.length ? `<button class="shelf-add" data-shelf-add>${icon('plus')}<span>Oyun ekle</span></button>` : ''}</div>
     </section>
     <section class="shelf-block trophy-block">
       <h2 class="shelf-title">${icon('trophy','st-ic')} Bitirdiklerimiz <span class="count">${done.length}</span></h2>
@@ -56,6 +56,7 @@ export async function renderGames(view) {
 
   bindFilter(view, f);
   $('#add', view).onclick = () => openItemForm('games');
+  $('[data-shelf-add]', view)?.addEventListener('click', () => openItemForm('games'));
   const byId = Object.fromEntries(all.map((g) => [g.id, g]));
   for (const el of $$('.cart', view)) {
     const g = byId[el.dataset.id];
